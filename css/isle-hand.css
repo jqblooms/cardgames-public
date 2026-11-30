@@ -1,1 +1,262 @@
-/* isle hand styles. Tokens: client/DESIGN.md (CSS custom properties in style.css). */
+/* isle hand styles. Tokens: client/DESIGN.md (CSS custom properties in style.css).
+   Also holds the small shared pieces drawn by hand-art.ts (.ic cards, .pc wooden pieces, dice,
+   special-card icons), scoped under .isle, because the players panel uses them too. */
+
+/* ------------------------------------------------------------------ shared: cards (.ic) */
+.isle .ic {
+  --w: 40px; --h: 56px;
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: none; width: var(--w); height: var(--h); border-radius: var(--radius-card); overflow: hidden;
+  background: #fffbea; color: var(--ink); border: 1px solid #a88a4a;
+  box-shadow: inset 0 0 0 2px #fffbea, inset 0 0 0 3px rgba(148, 105, 12, .55), 0 1px 0 rgba(43,30,18,.3);
+  font-family: var(--font-display); font-weight: 700; line-height: 1;
+}
+.isle .ic img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; user-select: none; }
+.isle .ic.art { background: none; border: 0; box-shadow: 0 1px 0 rgba(43,30,18,.3); border-radius: calc(var(--w) * .06); }
+.isle .ic-s { --w: 12px; --h: 17px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255,251,234,.6), 0 1px 0 rgba(43,30,18,.25); }
+.isle .ic-xs { --w: 14px; --h: 20px; border-radius: 2px; }
+.isle .ic-l { --w: 54px; --h: 76px; }
+.isle .ic-sym { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
+.isle .ic-sym svg { width: 62%; height: auto; max-height: 80%; }
+.isle .ic-s .ic-sym svg { width: 78%; }
+.isle .ic-band {
+  width: 100%; padding: 2px 1px 3px; text-align: center; font-size: .62rem; letter-spacing: .01em;
+  background: rgba(255, 251, 234, .92); color: var(--ink); border-top: 1px solid rgba(148, 105, 12, .55);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.isle .ic-l .ic-band { font-size: .78rem; }
+/* placeholder resource faces: flat terrain colour + drawn symbol */
+.isle .ic-res:not(.art) { color: #fffbea; }
+.isle .ic-res.r-brick:not(.art) { background: var(--hills); }
+.isle .ic-res.r-lumber:not(.art) { background: var(--forest); }
+.isle .ic-res.r-wool:not(.art) { background: var(--pasture-tile); color: #fffbea; }
+.isle .ic-res.r-grain:not(.art) { background: var(--fields); color: #6b4a07; }
+.isle .ic-res.r-ore:not(.art) { background: var(--mountains); color: #f4f1e8; }
+.isle .ic-res:not(.art) { box-shadow: inset 0 0 0 2px rgba(255,251,234,.0), inset 0 0 0 3px rgba(255, 251, 234, .55), 0 1px 0 rgba(43,30,18,.3); }
+.isle .ic-s.ic-res:not(.art) { box-shadow: 0 1px 0 rgba(43,30,18,.3); border-color: rgba(43,30,18,.45); }
+/* placeholder development cards: parchment with a sea-ink emblem */
+.isle .ic-dev:not(.art) { color: var(--sea-ink); }
+.isle .ic-m.ic-dev:not(.art) .ic-band { font: 600 .6rem/1.1 var(--font-body); letter-spacing: -.01em; padding: 2px 0 3px; }
+.isle .ic-dev:not(.art) .ic-band { background: var(--sea-deep); color: var(--on-crimson); border-top-color: var(--gold-deep); }
+.isle .ic-dev.d-victoryPoint:not(.art) { color: var(--crimson); }
+/* card backs */
+.isle .ic-back:not(.art) {
+  background: var(--crimson-deep); border-color: #4d0c10;
+  box-shadow: inset 0 0 0 1.5px var(--crimson-deep), inset 0 0 0 2.5px var(--gold), 0 1px 0 rgba(43,30,18,.3);
+}
+.isle .ic-back.b-dev:not(.art) { background: var(--sea-deep); border-color: #0a3352; box-shadow: inset 0 0 0 1.5px var(--sea-deep), inset 0 0 0 2.5px var(--gold), 0 1px 0 rgba(43,30,18,.3); }
+
+/* ------------------------------------------------------------------ shared: wooden pieces (.pc) */
+.isle .pc { display: inline-flex; width: 18px; height: 18px; flex: none; }
+.isle .pc svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--pc) 45%, black)); }
+.isle .pc .pc-body { fill: var(--pc); stroke: color-mix(in srgb, var(--pc) 60%, black); stroke-width: 1.2; }
+.isle .pc .pc-hi { fill: rgba(255,255,255,.45); }
+.isle .pc .pc-hi-line { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.2; }
+.isle .pc-red { --pc: var(--player-red); }
+.isle .pc-blue { --pc: var(--player-blue); }
+.isle .pc-white { --pc: var(--player-white); }
+.isle .pc-white .pc-body { stroke: #6e6650; }
+.isle .pc-orange { --pc: var(--player-orange); }
+.isle .pc-city svg { transform: scale(1.12); }
+
+/* ------------------------------------------------------------------ shared: dice */
+.isle .ih-dice { display: inline-flex; gap: 5px; flex: none; }
+.isle .ih-dice.empty { display: none; }
+.isle .ih-die {
+  --d: 30px; width: var(--d); height: var(--d); border-radius: 6px; flex: none;
+  background: var(--parchment-hi); border: 1px solid #a88a4a; box-shadow: 0 1px 0 rgba(43,30,18,.35);
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 4px; place-items: center;
+}
+.isle .ih-die i { width: 5px; height: 5px; border-radius: 50%; }
+.isle .ih-die i.pip { background: var(--ink); }
+.isle .ih-die.red { background: var(--crimson); border-color: var(--crimson-deep); }
+.isle .ih-die.red i.pip { background: var(--gold-pale); }
+.isle .ih-die.art { background: none; border: 0; padding: 0; box-shadow: none; display: inline-block; }
+.isle .ih-die.art img { width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .isle .ih-dice.tumble .ih-die { animation: ih-tumble .55s cubic-bezier(.2,.7,.3,1); }
+  .isle .ih-dice.tumble .ih-die.red { animation-delay: .06s; }
+}
+@keyframes ih-tumble {
+  0% { transform: translateY(-10px) rotate(-200deg) scale(.8); opacity: .3; }
+  70% { transform: translateY(1px) rotate(8deg); opacity: 1; }
+  100% { transform: none; }
+}
+
+/* ------------------------------------------------------------------ shared: special cards */
+.isle .sp-icon { display: inline-flex; width: 18px; height: 18px; flex: none; color: var(--gold-deep); }
+.isle .sp-icon svg, .isle .sp-icon img { width: 100%; height: 100%; display: block; object-fit: contain; }
+
+/* ------------------------------------------------------------------ hand panel */
+.isle-hand .ih-panel {
+  --heading: var(--surface-heading); --muted: var(--surface-muted);
+  position: relative; background: var(--surface); color: var(--surface-text);
+  border: 1px solid var(--surface-line); border-radius: var(--radius);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(148, 105, 12, .45);
+  padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.isle-hand .ih-panel.my-turn { border-color: var(--crimson); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--crimson); }
+
+.isle-hand .ih-top { display: flex; align-items: center; gap: 8px; min-height: var(--tap); }
+.isle-hand .ih-prompt {
+  flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: 1.05rem; line-height: 1.1; color: var(--surface-heading);
+}
+.isle-hand .ih-prompt.you { color: var(--crimson); }
+.isle-hand .ih-primary { display: inline-flex; gap: 6px; flex: none; }
+.isle-hand .ih-primary button { padding: 6px 14px 8px; font-size: 1.1rem; }
+
+/* pick / dev-card bar */
+.isle-hand .ih-bar {
+  display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 8px; min-height: 52px;
+  background: var(--parchment-lo); color: var(--ink); border: 1px dashed var(--gold-deep); border-radius: var(--radius);
+  font-size: .92rem; line-height: 1.15;
+}
+.isle-hand .ih-bar > span { flex: 1; min-width: 0; font-style: italic; }
+.isle-hand .ih-bar strong { font-style: normal; font-family: var(--font-display); color: var(--crimson); }
+.isle-hand .ih-bar.alert { border: 1px solid var(--crimson); }
+.isle-hand .ih-bar button { flex: none; }
+
+/* cards in hand */
+.isle-hand .ih-hand { display: flex; align-items: center; gap: 8px; min-height: 64px; }
+.isle-hand .ih-scroll {
+  flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 10px; padding: 7px 6px 3px 2px;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.isle-hand .ih-res { display: flex; align-items: flex-end; gap: 8px; flex: none; }
+.isle-hand .ih-stack {
+  --step: 7px; position: relative; flex: none;
+  width: calc(40px + (var(--n) - 1) * var(--step)); height: 56px;
+}
+.isle-hand .ih-stack .ic { position: absolute; left: calc(var(--i) * var(--step)); top: 0; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 1.5deg)); transform-origin: 50% 120%; }
+.isle .ih-count {
+  position: absolute; right: -5px; top: -6px; z-index: 2; min-width: 20px; text-align: center;
+  font-size: .9rem; padding: 0 5px 1px; font-variant-numeric: lining-nums; line-height: 1.25;
+}
+.isle-hand .ih-total, .isle-hand .ih-empty { font-style: italic; color: var(--surface-muted); font-size: .95rem; align-self: center; white-space: nowrap; }
+.isle-hand .ih-devs { display: flex; gap: 8px; align-items: flex-end; flex: none; padding-left: 10px; border-left: 1px solid rgba(148,105,12,.4); }
+.isle-hand .ih-dev { position: relative; display: inline-flex; flex: none; min-height: 0; min-width: 0; padding: 0; }
+.isle-hand .ih-dev.fresh .ic { opacity: .6; filter: saturate(.6); }
+.isle-hand button.ih-dev.playable .ic { box-shadow: 0 0 0 2px var(--gold), 0 2px 0 var(--gold-deep); }
+.isle-hand button.ih-dev.playable:hover .ic { transform: translateY(-2px); }
+.isle-hand button.ih-dev.sel .ic { box-shadow: 0 0 0 3px var(--crimson), 0 2px 0 var(--crimson-deep); transform: translateY(-4px); }
+.isle-hand .ih-new {
+  position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); z-index: 2;
+  background: var(--sea-ink); color: var(--on-crimson); font: italic .72rem/1.2 var(--font-body);
+  padding: 0 4px 1px; border-radius: 2px; white-space: nowrap;
+}
+.isle-hand .ih-vp {
+  flex: none; align-self: center; display: flex; flex-direction: column; align-items: center;
+  min-width: 44px; padding: 3px 6px 4px; border: 1px solid var(--gold-deep); border-radius: var(--radius);
+  background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 3px rgba(43,30,18,.25);
+  font-family: var(--font-display); font-variant-numeric: lining-nums; line-height: 1;
+}
+.isle-hand .ih-vp strong { font-size: 1.5rem; }
+.isle-hand .ih-vp small { font-size: .75rem; }
+
+/* build / buy tiles */
+.isle-hand .ih-builds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.isle-hand .ih-build {
+  position: relative; flex-direction: column; gap: 3px; padding: 4px 2px 5px; min-width: 0; min-height: 52px; font-size: .9rem;
+}
+.isle-hand .ih-build-name { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.isle-hand .ih-left {
+  position: absolute; top: 2px; right: 4px; font: italic .72rem/1 var(--font-body); color: var(--surface-muted);
+  font-variant-numeric: lining-nums;
+}
+.isle-hand .ih-build .pc, .isle-hand .ih-devicon { width: 15px; height: 15px; }
+.isle-hand .ih-devicon { display: inline-flex; color: var(--sea-ink); }
+.isle-hand .ih-devicon svg { width: 100%; height: 100%; }
+.isle-hand .ih-cost { display: inline-flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.isle-hand .ih-cost .ic.short { opacity: .32; }
+.isle-hand .ih-why { font: italic .8rem/1.1 var(--font-body); color: var(--surface-muted); }
+.isle-hand .ih-build:disabled { opacity: 1; background: transparent; box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px rgba(148,105,12,.2); border-color: rgba(148,105,12,.45); }
+.isle-hand .ih-build:disabled .ih-build-name { color: var(--surface-muted); }
+.isle-hand .ih-build:disabled .pc, .isle-hand .ih-build:disabled .ih-devicon { opacity: .55; }
+.isle-hand .ih-build.active { background: var(--parchment-lo); border-color: var(--crimson); box-shadow: inset 0 0 0 2px var(--parchment-lo), inset 0 0 0 3px var(--crimson); }
+
+/* private notes */
+.isle-hand .ih-notes { display: flex; align-items: flex-start; gap: 8px; }
+.isle-hand .ih-notes ul {
+  flex: 1; min-width: 0; margin: 0; padding: 2px 8px; list-style: none; background: var(--parchment-lo); color: var(--ink);
+  border-radius: var(--radius); font-size: .92rem; line-height: 1.3;
+}
+.isle-hand .ih-notes li { padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.isle-hand .ih-panel.expanded .ih-notes li { white-space: normal; }
+.isle-hand .ih-notes li + li { border-top: 1px dotted rgba(102, 80, 47, .45); }
+.isle-hand .ih-notes li.muted { font-style: italic; color: var(--ink-soft); }
+.isle-hand .ih-notes li.fresh { color: var(--crimson); }
+.isle-hand .ih-more { font: italic .9rem var(--font-body); color: var(--sea-ink); padding: 2px 0; min-height: 0; flex: none; text-decoration: underline; }
+.isle-hand .ih-table { margin: 0; font-style: italic; }
+
+/* game over */
+.isle-hand .ih-over { text-align: center; }
+.isle-hand .ih-over-title {
+  margin: 0 0 6px; font: 700 1.6rem/1.1 var(--font-display); color: var(--crimson);
+  padding: 6px 0; border-top: 1px solid var(--gold-deep); border-bottom: 1px solid var(--gold-deep);
+}
+.isle-hand .ih-final { list-style: none; margin: 0 auto; padding: 0; max-width: 340px; }
+.isle-hand .ih-final li { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-bottom: 1px dotted rgba(102,80,47,.45); }
+.isle-hand .ih-final .nm { flex: 1; text-align: left; font-family: var(--font-display); font-weight: 700; }
+.isle-hand .ih-final small { font-style: italic; color: var(--surface-muted); }
+.isle-hand .ih-final strong { font: 700 1.3rem var(--font-display); font-variant-numeric: lining-nums; min-width: 28px; text-align: right; }
+.isle-hand .ih-final li.win .nm, .isle-hand .ih-final li.win strong { color: var(--crimson); }
+
+/* ------------------------------------------------------------------ choosers (bottom sheet) */
+.isle .ih-sheet-host { display: contents; }
+.isle .ih-sheet {
+  position: fixed; inset: 0; z-index: 40; background: var(--backdrop);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.isle .ih-sheet-body {
+  --heading: var(--surface-heading); --muted: var(--surface-muted);
+  width: 100%; max-width: 520px; background: var(--surface); color: var(--surface-text);
+  border-top: 4px solid var(--crimson); box-shadow: inset 0 1px 0 var(--gold), 0 -2px 0 rgba(0,0,0,.15);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.isle .ih-sheet h3 { margin: 0; color: var(--crimson); font-size: 1.4rem; }
+.isle .ih-sheet-hint { margin: 2px 0 10px; font-style: italic; color: var(--surface-muted); line-height: 1.3; }
+.isle .ih-choose { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; justify-items: center; }
+.isle .ih-choice { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.isle .ih-choice-card { position: relative; padding: 0; min-height: 0; min-width: 0; align-items: center; }
+.isle .ih-choice-card:disabled { opacity: 1; }
+.isle .ih-choice.none .ic { opacity: .35; }
+.isle .ih-choice.on .ic { box-shadow: 0 0 0 3px var(--crimson), 0 2px 0 var(--crimson-deep); }
+.isle .ih-choice-cap { font: italic .85rem/1.1 var(--font-body); color: var(--surface-muted); font-variant-numeric: lining-nums; }
+.isle .ih-step { display: flex; gap: 2px; }
+.isle .ih-step button { min-width: 30px; width: 30px; padding: 0 0 3px; font-size: 1.3rem; }
+.isle .ih-sheet-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.isle .ih-tally { flex: 1; font-size: 1.05rem; font-variant-numeric: lining-nums; }
+.isle .ih-tally strong { font: 700 1.4rem var(--font-display); color: var(--crimson); }
+
+/* ------------------------------------------------------------------ sizes follow the hand's own width
+   (phone dock ~360 px, wide-screen side column ~260-340 px, landscape tablets wider) */
+.isle-hand { container: ihand / inline-size; }
+.isle-hand .ih-top { flex-wrap: wrap; }
+
+@container ihand (max-width: 419px) {
+  /* the label needs the whole tile */
+  .isle-hand .ih-build .pc, .isle-hand .ih-build .ih-devicon, .isle-hand .ih-left { display: none; }
+  .isle-hand .ih-build { font-size: .86rem; letter-spacing: 0; }
+}
+@container ihand (max-width: 329px) {
+  /* narrow side column: prompt on its own line, builds in two rows */
+  .isle-hand .ih-prompt { flex-basis: 100%; }
+  .isle-hand .ih-primary { margin-left: auto; }
+  .isle-hand .ih-builds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .isle-hand .ih-build { font-size: .95rem; }
+  .isle-hand .ih-scroll { flex-wrap: wrap; row-gap: 10px; }
+}
+@container ihand (min-width: 420px) {
+  .isle-hand .ih-build { font-size: .98rem; }
+  .isle-hand .ih-build-name { padding-right: 10px; }
+}
+@container ihand (min-width: 520px) {
+  .isle-hand .ih-panel { padding: 10px 12px 8px; gap: 8px; }
+  .isle-hand .ic-m { --w: 46px; --h: 64px; }
+  .isle-hand .ih-stack { width: calc(46px + (var(--n) - 1) * var(--step)); height: 64px; --step: 9px; }
+  .isle-hand .ih-hand { min-height: 72px; }
+  .isle-hand .ih-die { --d: 34px; }
+  .isle-hand .ih-prompt { font-size: 1.25rem; }
+}
