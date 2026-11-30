@@ -273,6 +273,28 @@ ol.seats li .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowr
 ol.seats li button.small { padding: 6px 0 8px; min-width: var(--tap); }
 ol.seats li button.icon { padding: 0; }
 
+/* Player colours in the lobby: wooden settlements (DESIGN.md, Player colours). --pc is set inline. */
+.swatch { display: inline-flex; width: 22px; height: 22px; flex: none; --pc: #8a7a5a; }
+.swatch svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--pc) 45%, black)); }
+.swatch .pc-body { fill: var(--pc); stroke: color-mix(in srgb, var(--pc) 60%, black); stroke-width: 1.2; }
+.swatch .pc-hi-line { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.2; }
+.swatch.none svg { filter: none; }
+.swatch.none .pc-body { fill: none; stroke: var(--muted); stroke-dasharray: 2.5 2; }
+ol.seats li .swatch { margin-right: 2px; }
+fieldset.colours { border: 0; padding: 0; margin: var(--space-3) 0; min-width: 0; }
+fieldset.colours legend {
+  font-family: var(--font-display); font-weight: 700; font-size: var(--fs-h3); color: var(--heading);
+  padding: 0; margin-bottom: var(--space-1);
+}
+.colour-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); }
+.colour-choices button.colour { display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--space-2); padding-left: var(--space-3); }
+.colour-choices button.colour[aria-pressed="true"] {
+  border-color: var(--crimson); box-shadow: inset 0 0 0 3px var(--field), inset 0 0 0 4px var(--crimson), 0 1px 0 rgba(0,0,0,.25);
+}
+.colour-choices button.colour:disabled .swatch { opacity: .35; }
+.colour-choices button.colour:disabled span:last-child { text-decoration: line-through; }
+fieldset.colours .help { margin: var(--space-1) 0 0; font-size: .9em; }
+
 /* Host's game options in the lobby: a ruled form inside the start panel. */
 fieldset.options { border: 0; padding: 0; margin: 0 0 var(--space-3); min-width: 0; }
 fieldset.options legend {
