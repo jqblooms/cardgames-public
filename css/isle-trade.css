@@ -1,1 +1,174 @@
-/* isle trade styles. Tokens: client/DESIGN.md (CSS custom properties in style.css). */
+/* isle trade styles. Tokens: client/DESIGN.md (CSS custom properties in style.css).
+   Phones: .tr-bar in the region opens .isle-trade-sheet (a bottom sheet attached to <body>).
+   >= 900 px: the panel sits in the region itself (.isle-trade.tr-wide) as a side column. */
+
+/* ------------------------------------------------------------------ phone bar */
+.tr-bar {
+  width: 100%; min-height: 52px; justify-content: flex-start; gap: var(--space-2); text-align: left;
+  padding: 8px 12px 10px; margin: var(--space-1) 0;
+}
+.tr-bar[hidden] { display: none; }
+.tr-bar-t { font-size: 1.35rem; color: var(--crimson); flex: none; }
+.tr-bar-s {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: italic 400 1rem/1.2 var(--font-body); letter-spacing: 0; color: var(--surface-muted);
+}
+.tr-bar .badge { flex: none; font-variant-numeric: lining-nums; background: var(--crimson); color: var(--on-crimson); border-color: var(--crimson-deep); }
+.tr-chev { flex: none; width: 10px; height: 10px; border-left: 2px solid var(--surface-line); border-top: 2px solid var(--surface-line); transform: translateY(3px) rotate(45deg); }
+.tr-bar.alert { border-color: var(--crimson); box-shadow: inset 0 0 0 2px var(--field), inset 0 0 0 3px var(--crimson), 0 2px 0 rgba(43,30,18,.22); }
+@media (prefers-reduced-motion: no-preference) {
+  .tr-bar.pulse { animation: tr-nudge .5s ease-out 2; }
+  @keyframes tr-nudge { 0%, 100% { transform: none; } 40% { transform: translateY(-3px); } }
+}
+
+/* ------------------------------------------------------------------ sheet */
+.isle-trade-sheet { position: fixed; inset: 0; z-index: 15; display: flex; flex-direction: column; justify-content: flex-end; }
+.isle-trade-sheet[hidden] { display: none; }
+.tr-scrim { flex: 1; min-height: 12vh; background: var(--backdrop); }
+.tr-sheet-body {
+  background: var(--bg); color: var(--text); max-height: 88vh; max-height: 88dvh; overflow: auto; overscroll-behavior: contain;
+  border-top: 6px solid var(--frame); box-shadow: inset 0 1px 0 var(--frame-rule), 0 -2px 0 rgba(0,0,0,.15);
+  padding: 0 calc(12px + var(--frame-w)) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+@media (prefers-color-scheme: dark) { .tr-sheet-body { background-color: var(--walnut-2); } }
+@media (prefers-reduced-motion: no-preference) {
+  .isle-trade-sheet:not([hidden]) .tr-sheet-body { animation: tr-up .18s ease-out; }
+  @keyframes tr-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+}
+
+/* ------------------------------------------------------------------ panel */
+.tr-panel { max-width: 560px; margin: 0 auto; }
+.tr-head {
+  display: flex; align-items: center; gap: var(--space-2); border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-2); background: inherit;
+}
+.tr-sheet-body .tr-head { position: sticky; top: 0; z-index: 1; padding: var(--space-1) 0; background: var(--bg); }
+@media (prefers-color-scheme: dark) { .tr-sheet-body .tr-head { background-color: var(--walnut-2); } }
+.tr-head h2 { flex: 1; margin: 6px 0; font-size: 1.8rem; color: var(--title); }
+.tr-panel h3 { margin: 0; font-size: 1.3rem; }
+.tr-panel .panel { padding: var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.tr-sec { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 var(--space-2) !important; color: var(--heading); }
+.tr-sec::after { content: ""; flex: 1; border-top: 1px solid var(--rule); opacity: .7; }
+.tr-closed { font-style: italic; color: var(--muted); padding: var(--space-3) 0; margin: 0; }
+.tr-hint, .tr-note { font-style: italic; color: var(--muted); margin: var(--space-2) 0; font-size: 1rem; }
+.tr-warn { font-style: italic; color: var(--danger); margin: var(--space-1) 0; font-size: 1rem; }
+.tr-chead { display: flex; align-items: center; gap: var(--space-2); justify-content: space-between; margin-bottom: var(--space-2); }
+.tr-chead h3 { display: flex; align-items: center; gap: 6px; }
+.tr-btns { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.tr-btns button { flex: none; }
+.tr-btns button.grow { flex: 1; }
+.tr-new { margin: var(--space-2) 0; }
+.tr-panel button.chosen { opacity: 1; }
+.tr-panel button.primary.chosen { background: var(--ok); border-color: color-mix(in srgb, var(--ok) 60%, black); box-shadow: inset 0 0 0 2px var(--ok), inset 0 0 0 3px rgba(246,220,122,.7); color: #fdf3cf; }
+
+/* ------------------------------------------------------------------ resource cards */
+.tr-card {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 30px; height: 42px; border-radius: 4px; border: 1px solid #a88a4a; overflow: visible;
+  background: var(--tc, #ccc); color: #fffae3;
+  box-shadow: inset 0 0 0 2px #fffbea, inset 0 0 0 3px rgba(148,105,12,.55), 0 1px 0 rgba(43,30,18,.25);
+}
+.tr-card svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.25)); }
+.tr-card.art { background: #fffbea; }
+.tr-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
+.tr-card .tr-n {
+  position: absolute; right: -9px; bottom: -6px; min-width: 22px; padding: 0 3px 1px;
+  font: 700 .95rem/1.15 var(--font-display); font-variant-numeric: lining-nums; text-align: center;
+  background: var(--gold); color: var(--ink); border: 1px solid var(--gold-deep); border-radius: var(--radius);
+}
+.res-brick { --tc: var(--hills); }
+.res-lumber { --tc: var(--forest); }
+.res-wool { --tc: var(--pasture-tile); }
+.res-grain { --tc: var(--fields); color: #6b4a0e; }
+.res-ore { --tc: var(--mountains); }
+.res-grain svg { filter: none; }
+.tr-strip { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; min-height: 44px; padding-right: 8px; }
+
+.tr-who { display: inline-flex; align-items: center; gap: 6px; font: 700 1.2rem/1.1 var(--font-display); color: var(--surface-heading); }
+.tr-token {
+  width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--pc);
+  border: 1px solid color-mix(in srgb, var(--pc) 60%, black); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.pc-red { --pc: var(--player-red); } .pc-blue { --pc: var(--player-blue); }
+.pc-white { --pc: var(--player-white); } .pc-orange { --pc: var(--player-orange); }
+
+/* "You give -> You get" */
+.tr-terms { display: flex; align-items: flex-start; gap: var(--space-3); }
+.tr-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 0 1 auto; }
+.tr-side:first-child { min-width: 38%; }
+.tr-lab { font: italic 400 .95rem/1.2 var(--font-body); color: var(--surface-muted); }
+.tr-arrow { align-self: center; width: 22px; height: 2px; background: var(--surface-line); position: relative; margin-top: 18px; }
+.tr-arrow::before, .tr-arrow::after {
+  content: ""; position: absolute; width: 8px; height: 2px; background: var(--surface-line); right: -1px;
+}
+.tr-arrow::before { top: -3px; transform: rotate(35deg); } .tr-arrow::after { top: 3px; transform: rotate(-35deg); }
+
+/* ------------------------------------------------------------------ the active player's offer card for others */
+.tr-feature.panel { border-color: var(--crimson); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--crimson); }
+.tr-feature .tr-btns button { min-height: 52px; font-size: 1.35rem; }
+.tr-counter-btn { width: 100%; margin-top: var(--space-2); }
+.tr-state { margin: var(--space-2) 0 0; font-style: italic; color: var(--surface-muted); }
+.tr-state.yes { color: var(--ok); }
+.tr-others { margin: var(--space-2) 0 0; font-size: .95rem; font-style: italic; color: var(--surface-muted); }
+
+/* answers per player */
+.tr-players { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.tr-prow { border-top: 1px dotted var(--surface-line); padding: 6px 0; }
+.tr-prow-head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); flex-wrap: wrap; }
+.tr-prow-head .tr-who { flex: 1; min-width: 0; }
+.tr-chip {
+  font: 700 1rem/1.2 var(--font-display); padding: 1px 8px 3px; border-radius: var(--radius); border: 1px solid;
+}
+.tr-chip.yes { color: #fdf3cf; background: var(--pasture); border-color: #24480f; }
+.tr-chip.no { color: var(--crimson); border-color: var(--crimson); background: transparent; }
+.tr-chip.wait { color: var(--surface-muted); border-color: transparent; font-family: var(--font-body); font-style: italic; font-weight: 400; }
+.tr-counter { margin: 4px 0 2px; padding: var(--space-2); background: var(--parchment-lo); border-left: 3px solid var(--gold-deep); border-radius: var(--radius); }
+.tr-kind { margin: 0 0 2px; font: 700 1.05rem/1.2 var(--font-display); color: var(--crimson); }
+
+/* ------------------------------------------------------------------ composer */
+.tr-panel .tr-composer { padding: var(--space-3) var(--space-2); }
+.tr-ctitle { margin: 0 4px var(--space-2) !important; }
+.tr-cols, .tr-crow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; }
+.tr-cols { font: italic 400 .95rem/1.2 var(--font-body); color: var(--surface-muted); margin-bottom: 2px; }
+.tr-cols span:first-child, .tr-cols span:last-child { width: 116px; text-align: center; }
+.tr-crow { padding: 3px 0; border-top: 1px dotted rgba(148,105,12,.45); }
+.tr-crow.on .tr-rname { color: var(--crimson); }
+.tr-res { display: flex; align-items: center; gap: 5px; min-width: 0; justify-content: center; }
+.tr-rname { display: flex; flex-direction: column; font: 700 1.05rem/1 var(--font-display); color: var(--surface-heading); min-width: 0; }
+.tr-rname small { font: italic 400 .85rem/1.2 var(--font-body); color: var(--surface-muted); font-variant-numeric: lining-nums; }
+.tr-step { display: inline-flex; align-items: center; }
+.tr-step button { width: 44px; min-width: 44px; height: 44px; padding: 0 0 3px; font-size: 1.6rem; font-family: var(--font-body); }
+.tr-val {
+  width: 28px; text-align: center; font: 700 1.45rem/1 var(--font-display); font-variant-numeric: lining-nums; color: var(--surface-muted);
+}
+.tr-val.on { color: var(--crimson); }
+.tr-cfoot { margin-top: var(--space-2); }
+
+/* ------------------------------------------------------------------ bank */
+.tr-bank { margin-bottom: var(--space-3); }
+.tr-step-label { margin: var(--space-2) 0 var(--space-1); font: 700 1.15rem/1.2 var(--font-display); color: var(--heading); }
+.tr-step-label .muted { font: italic 400 .95rem var(--font-body); }
+.tr-gtiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.tr-gtile { flex-direction: column; gap: 2px; padding: 8px 2px 6px; min-width: 0; position: relative; }
+.tr-gtile.sel { border-color: var(--crimson); box-shadow: inset 0 0 0 2px var(--field), inset 0 0 0 4px var(--crimson), 0 2px 0 rgba(43,30,18,.22); }
+.tr-rate { font-size: 1.1rem; font-variant-numeric: lining-nums; }
+.tr-gtile.sel .tr-rate { color: var(--crimson); }
+.tr-anchor { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; color: var(--sea-ink); }
+.tr-anchor svg { width: 16px; height: 16px; display: block; }
+.tr-brows { display: flex; flex-direction: column; }
+.tr-brow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 3px 0; border-top: 1px dotted var(--rule); }
+.tr-brow .tr-res { justify-content: flex-start; }
+.tr-brow .tr-rname { color: var(--heading); }
+.tr-brow .tr-rname small { color: var(--muted); }
+.tr-brow .tr-val { color: var(--muted); }
+.tr-brow.on .tr-val { color: var(--title); }
+
+/* ------------------------------------------------------------------ table list */
+.tr-table h3 { margin-top: var(--space-4); color: var(--heading); }
+.tr-list { list-style: none; padding: 0; margin: var(--space-1) 0; }
+.tr-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 0; border-bottom: 1px dotted var(--rule); }
+.tr-list .tr-who { color: var(--heading); }
+
+/* ------------------------------------------------------------------ wide screens: side column */
+.isle-trade.tr-wide .tr-panel { max-width: none; }
+.isle-trade.tr-wide .tr-head h2 { font-size: 1.6rem; }

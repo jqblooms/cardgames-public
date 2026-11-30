@@ -22,10 +22,12 @@
   /* Bleed almost to the page frame: every pixel of board helps on a phone. */
   margin-inline: calc(var(--frame-w) + 1px - var(--gutter));
   margin-top: calc(-1 * var(--space-2));
-  height: clamp(300px, calc(100dvh - var(--isle-hand-h, 150px) - 4.25rem), 150vw);
+  /* As tall as the island needs at full width (--ib-aspect from board.ts, + frame padding), but never
+     so tall that the pinned hand would cover it. */
+  height: clamp(260px, calc(100vw / var(--ib-aspect, 1) + 14px), calc(100dvh - var(--isle-hand-h, 150px) - 4.25rem));
 }
 @supports not (height: 100dvh) {
-  .isle > .isle-board { height: clamp(300px, calc(100vh - var(--isle-hand-h, 150px) - 4.25rem), 150vw); }
+  .isle > .isle-board { height: clamp(260px, calc(100vw / var(--ib-aspect, 1) + 14px), calc(100vh - var(--isle-hand-h, 150px) - 4.25rem)); }
 }
 .isle > .isle-hand {
   position: sticky; bottom: 0; z-index: 4;
@@ -37,7 +39,7 @@
   box-shadow: 0 -3px 0 var(--bg), 0 -4px 0 rgba(148,105,12,.35);
 }
 /* The table view has no hand, so the board takes the screen. */
-.isle[data-table] > .isle-board { height: clamp(300px, calc(100dvh - 4.25rem), 150vw); }
+.isle[data-table] > .isle-board { height: clamp(260px, calc(100vw / var(--ib-aspect, 1) + 14px), calc(100dvh - 4.25rem)); }
 
 /* ---------------------------------------------------------------- phone landscape / small tablet */
 @media (orientation: landscape) and (min-width: 600px) and (max-width: 899px) {
@@ -56,21 +58,25 @@
 
 /* ---------------------------------------------------------------- wide / table view */
 @media (min-width: 900px) {
+  /* The board column is exactly as wide as the island at full screen height (capped so the side
+     columns keep 520px between them); the side columns share whatever is left. */
   .isle {
+    --ib-h: max(460px, calc(100dvh - 6.5rem));
     gap: var(--space-4);
-    grid-template-columns: minmax(200px, 270px) minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-columns: minmax(200px, 1fr) min(calc(var(--ib-h) * var(--ib-aspect, 1) + 14px), calc(100vw - 2 * var(--gutter) - 2 * var(--space-4) - 520px)) minmax(260px, 1.2fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: "players board hand" "players board trade";
     align-items: start;
   }
   .isle > .isle-board, .isle[data-table] > .isle-board {
     margin: 0;
-    height: max(460px, calc(100dvh - 6.5rem));
+    height: min(var(--ib-h), calc((100vw - 2 * var(--gutter) - 2 * var(--space-4) - 520px) / var(--ib-aspect, 1) + 14px));
     position: sticky; top: 4rem;
   }
-  .isle > .isle-hand { position: static; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+  /* Your hand stays in view at the top of its column while you scroll the trade panel. */
+  .isle > .isle-hand { position: sticky; top: 4rem; z-index: 3; margin: 0; padding: 0; border: 0; box-shadow: none; background: var(--bg); }
   .isle[data-table] {
-    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(220px, 1fr) min(calc(var(--ib-h) * var(--ib-aspect, 1) + 14px), calc(100vw - 2 * var(--gutter) - var(--space-4) - 260px));
     grid-template-rows: auto auto 1fr;
     grid-template-areas: "players board" "trade board" "hand board";
   }
