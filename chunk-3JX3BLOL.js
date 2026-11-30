@@ -1,1 +1,0 @@
-import{a as n}from"./chunk-JDN7AW5O.js";import"./chunk-5TBO732O.js";function r(t){return Object.fromEntries(Object.entries(t).filter(([,e])=>e!==null))}function s(){return JSON.parse(n()).map(e=>({...r(e),options:(e.options??[]).map(a=>r(a))}))}export{s as catalog};
