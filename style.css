@@ -313,6 +313,76 @@ ol.log:empty::before { content: "Nothing yet."; display: block; margin-left: -1.
 .qr .url { font-style: italic; font-size: 1rem; word-break: break-all; text-align: center; color: var(--muted); }
 .qr label { display: flex; align-items: center; gap: var(--space-2); }
 
+/* ------------------------------------------------------------------ joining (address + code first, QR second) */
+.joininfo { display: flex; flex-direction: column; gap: var(--space-2); }
+.joinsteps { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: flex-end; }
+.joinstep { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.joinlabel { font-style: italic; color: var(--muted); font-size: var(--fs-small); }
+/* The address is read off a screen and typed: big, upright, lining figures, never hyphenated. */
+.joinaddr {
+  font-family: var(--font-body); font-weight: 600; font-size: 1.9rem; line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--heading); overflow-wrap: anywhere;
+  user-select: all;
+}
+/* Room code: a gold plaque like the header's. */
+.joincode {
+  display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; line-height: 1.05;
+  letter-spacing: .18em; padding: 2px 6px 4px 14px; color: var(--ink); background: var(--gold);
+  border: 1px solid var(--gold-deep); box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 3px var(--gold-pale);
+  border-radius: 2px; user-select: all; align-self: flex-start;
+}
+.joincode.small { font-size: 1.5rem; padding: 0 4px 2px 10px; }
+.joincodes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.joininfo.compact .joinaddr { font-size: 1.5rem; }
+.joininfo.compact .joincode { font-size: 1.9rem; }
+.joinalt { margin: 0; font-size: var(--fs-small); }
+.joinalt strong { font-variant-numeric: lining-nums; }
+.joinactions .button { margin: 0; }
+details.qr-fold > summary {
+  cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--heading);
+  min-height: var(--tap); display: flex; align-items: center; gap: var(--space-2); list-style: none;
+}
+details.qr-fold > summary::-webkit-details-marker { display: none; }
+details.qr-fold > summary::before {
+  content: ""; width: 0; height: 0; border-left: 7px solid currentColor; border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent; transition: transform .12s;
+}
+details.qr-fold[open] > summary::before { transform: rotate(90deg); }
+@media (min-width: 760px) { .joininfo .qr img { width: 220px; } }
+
+/* "Players join via" choice */
+fieldset.choices { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+label.choice {
+  display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent; border-radius: var(--radius); cursor: pointer;
+}
+label.choice.on { border-color: var(--crimson); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px rgba(173, 30, 38, .45); }
+label.choice.disabled { cursor: default; opacity: .7; }
+label.choice input { width: 22px; height: 22px; min-height: 0; margin: 3px 0 0; accent-color: var(--crimson); box-shadow: none; flex: none; }
+.choice-text { display: flex; flex-direction: column; }
+.choice-text strong { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--crimson); }
+.small { font-size: var(--fs-small); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Games found on the network, and the home page's offers */
+a.listitem {
+  --muted: var(--surface-muted); background: var(--surface); color: var(--surface-text); text-decoration: none;
+  border: 1px solid var(--surface-line); border-radius: var(--radius);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(148, 105, 12, .45), 0 2px 0 rgba(43, 30, 18, .22);
+}
+a.listitem strong { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--crimson); }
+a.listitem:hover { background: var(--parchment-lo); }
+.found-game .muted { font-variant-numeric: lining-nums; }
+.panel.nofound p:first-child strong { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--crimson); }
+.joinform .row { flex-wrap: nowrap; }
+.joinform input:first-child { flex: 1; min-width: 0; }
+input.codefield { width: 6.2em; flex: none; text-transform: uppercase; letter-spacing: .12em; font-variant-numeric: lining-nums; }
+input.codefield.big { width: auto; flex: 1; font-size: 1.6rem; text-align: center; letter-spacing: .3em; }
+input.codefield::placeholder { letter-spacing: 0; text-transform: none; }
+form.codeform button { font-size: 1.4rem; padding-left: 24px; padding-right: 24px; }
+button.listitem.primary-offer { border-color: var(--crimson); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(173, 30, 38, .55), 0 2px 0 rgba(43, 30, 18, .22); }
+button.listitem.primary-offer strong { font-size: 1.55rem; }
+
 /* ------------------------------------------------------------------ menu sheet */
 .sheet { position: fixed; inset: 0; z-index: 10; background: var(--backdrop); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-body {
