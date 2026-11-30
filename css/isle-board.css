@@ -1,1 +1,107 @@
 /* isle board styles. Tokens: client/DESIGN.md (CSS custom properties in style.css). */
+
+/* The board region is a parchment panel (gold double rule) holding the sea and the island. */
+.isle-board {
+  --heading: var(--surface-heading); --muted: var(--surface-muted);
+  position: relative; display: flex; flex-direction: column; min-height: 0;
+  background: var(--parchment-hi); color: var(--ink);
+  border: 1px solid var(--gold-deep); border-radius: var(--radius); padding: 6px;
+  box-shadow: inset 0 0 0 3px var(--parchment-hi), inset 0 0 0 4px var(--gold), 0 2px 0 rgba(43,30,18,.25);
+}
+.isle-board .ib-stage {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
+  background: var(--sea); border: 1px solid var(--sea-deep); border-radius: 2px;
+  box-shadow: inset 0 0 0 2px rgba(15,79,126,.35);
+}
+.isle-board .ib-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  cursor: grab;
+}
+.isle-board .ib-svg:active { cursor: grabbing; }
+.isle-board .ib-svg.ib-picking { cursor: pointer; }
+
+/* Lettering inside the SVG (sizes are in board units, set on each element). */
+.isle-board .ib-num {
+  font-family: var(--font-display); font-weight: 700; text-anchor: middle;
+  font-variant-numeric: lining-nums; letter-spacing: 0;
+}
+.isle-board .ib-cap { font-family: var(--font-body); font-style: italic; text-anchor: middle; }
+
+/* Legal spots while choosing. Kept readable on every terrain: parchment fill, crimson ring. */
+.isle-board .ib-spot { cursor: pointer; outline: none; }
+.isle-board .ib-spot .ib-hit { fill: transparent; stroke: transparent; }
+.isle-board .ib-path .ib-hit { stroke: transparent; stroke-width: .42; stroke-linecap: round; }
+.isle-board .ib-spot circle.ib-ring {
+  fill: rgba(255,250,227,.82); stroke: var(--crimson); stroke-width: .05;
+  animation: ib-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center;
+}
+.isle-board .ib-spot .ib-dot { fill: var(--crimson); }
+.isle-board .ib-path line.ib-ring {
+  stroke: rgba(255,250,227,.9); stroke-width: .13; stroke-linecap: round;
+  filter: drop-shadow(0 0 .04px var(--crimson-deep));
+  animation: ib-pulse-line 1.6s ease-in-out infinite;
+}
+.isle-board .ib-path line.ib-ring { stroke-dasharray: .08 .06; }
+.isle-board .ib-hexspot .ib-ring {
+  fill: rgba(255,250,227,.12); stroke: var(--parchment-hi); stroke-width: .07;
+  stroke-dasharray: .16 .1; stroke-linejoin: round;
+}
+.isle-board .ib-spot.ib-sel circle.ib-ring { fill: var(--gold-pale); stroke-width: .07; animation: none; }
+.isle-board .ib-spot.ib-sel .ib-ring { stroke: var(--crimson); }
+.isle-board .ib-hexspot.ib-sel .ib-ring { fill: rgba(173,30,38,.18); stroke: var(--crimson); stroke-dasharray: none; stroke-width: .09; }
+.isle-board .ib-spot:focus-visible .ib-ring { stroke: var(--sea-ink); stroke-width: .09; }
+.isle-board .ib-ghost { opacity: .78; pointer-events: none; }
+
+/* A piece that just appeared: a gold ring that fades, so everyone notices the latest placement. */
+.isle-board .ib-fresh-ring { fill: none; stroke: var(--gold-pale); stroke-width: .07; animation: ib-fade 4s ease-out forwards; }
+
+@keyframes ib-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@keyframes ib-pulse-line { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .55; } }
+@keyframes ib-fade { 0% { opacity: 1; } 70% { opacity: .8; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .isle-board .ib-spot circle.ib-ring, .isle-board .ib-path line.ib-ring { animation: none; }
+  .isle-board .ib-fresh-ring { animation: none; opacity: .9; }
+}
+
+/* Hint / confirm bar under the sea. */
+.isle-board .ib-hint {
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+  min-height: 0; padding: 6px 4px 0; font-size: var(--fs-small); line-height: 1.25;
+}
+.isle-board .ib-hint .ib-label { flex: 1; min-width: 8em; }
+.isle-board .ib-hint.ib-act .ib-label { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--crimson); }
+.isle-board .ib-hint .ib-wait { font-style: italic; color: var(--surface-muted); }
+.isle-board .ib-hint .ib-btns { display: flex; gap: var(--space-2); margin-left: auto; }
+.isle-board .ib-hint button { min-height: var(--tap); }
+
+/* Fit-to-screen button, top right of the sea. */
+.isle-board .ib-fit {
+  position: absolute; top: 8px; right: 8px; z-index: 2; min-height: var(--tap); min-width: var(--tap);
+  padding: 0; display: grid; place-items: center; color: var(--ink);
+}
+
+/* Victim chooser: a small parchment card near the chosen hex. */
+.isle-board .ib-pop {
+  position: absolute; z-index: 3; min-width: 11em; max-width: calc(100% - 16px);
+  background: var(--parchment-hi); color: var(--ink);
+  border: 1px solid var(--crimson-deep); border-radius: var(--radius); padding: 8px;
+  box-shadow: inset 0 0 0 3px var(--parchment-hi), inset 0 0 0 4px var(--crimson), 0 2px 0 rgba(43,30,18,.35);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.isle-board .ib-pop-title { margin: 0 0 2px; font-family: var(--font-display); font-weight: 700; color: var(--crimson); text-align: center; }
+.isle-board .ib-victim { display: flex; align-items: center; gap: 8px; justify-content: flex-start; min-height: var(--tap); }
+.isle-board .ib-victim .ib-cards { margin-left: auto; font-family: var(--font-body); font-weight: 400; font-style: italic; font-size: .9rem; color: var(--surface-muted); }
+.isle-board .ib-chip {
+  width: 14px; height: 14px; border-radius: 2px; flex: none; border: 1px solid var(--ink);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.25);
+}
+.isle-board .ib-chip.c-red { background: var(--player-red); }
+.isle-board .ib-chip.c-blue { background: var(--player-blue); }
+.isle-board .ib-chip.c-white { background: var(--player-white); }
+.isle-board .ib-chip.c-orange { background: var(--player-orange); }
+
+@media (prefers-color-scheme: dark) {
+  .isle-board { background: #e2d2a0; box-shadow: inset 0 0 0 3px #e2d2a0, inset 0 0 0 4px #b38a2a, 0 2px 0 rgba(0,0,0,.4); }
+}
+.isle-board .ib-selring { fill: rgba(255,250,227,.45); stroke: var(--crimson); stroke-width: .07; pointer-events: none; }

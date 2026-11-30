@@ -1,1 +1,77 @@
 /* isle layout styles. Tokens: client/DESIGN.md (CSS custom properties in style.css). */
+/*
+ * Regions: .isle-players, .isle-board, .isle-trade, .isle-hand.
+ * Phone portrait: the board on top filling most of the screen, the hand pinned to the bottom.
+ * board.ts keeps --isle-hand-h (the hand's height) up to date so the board leaves room for it,
+ * and sets [data-table] on .isle for the table view / spectators (no hand of their own).
+ */
+.isle {
+  display: grid; gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "board" "players" "trade" "hand";
+}
+.isle > section { min-width: 0; margin: 0; }
+.isle-players { grid-area: players; }
+.isle-board { grid-area: board; }
+.isle-trade { grid-area: trade; }
+.isle-hand { grid-area: hand; }
+.isle-players:empty, .isle-trade:empty, .isle-hand:empty { display: none; }
+
+/* ---------------------------------------------------------------- phone portrait (default) */
+.isle > .isle-board {
+  /* Bleed almost to the page frame: every pixel of board helps on a phone. */
+  margin-inline: calc(var(--frame-w) + 1px - var(--gutter));
+  margin-top: calc(-1 * var(--space-2));
+  height: clamp(300px, calc(100dvh - var(--isle-hand-h, 150px) - 4.25rem), 150vw);
+}
+@supports not (height: 100dvh) {
+  .isle > .isle-board { height: clamp(300px, calc(100vh - var(--isle-hand-h, 150px) - 4.25rem), 150vw); }
+}
+.isle > .isle-hand {
+  position: sticky; bottom: 0; z-index: 4;
+  background: var(--bg);
+  padding-bottom: calc(var(--frame-w) + env(safe-area-inset-bottom, 0px));
+  margin-inline: calc(var(--frame-w) + 1px - var(--gutter));
+  padding-inline: calc(var(--gutter) - var(--frame-w) - 1px);
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -3px 0 var(--bg), 0 -4px 0 rgba(148,105,12,.35);
+}
+/* The table view has no hand, so the board takes the screen. */
+.isle[data-table] > .isle-board { height: clamp(300px, calc(100dvh - 4.25rem), 150vw); }
+
+/* ---------------------------------------------------------------- phone landscape / small tablet */
+@media (orientation: landscape) and (min-width: 600px) and (max-width: 899px) {
+  .isle {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 40%);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "board players" "board hand" "board trade";
+    align-items: start;
+  }
+  .isle > .isle-board, .isle[data-table] > .isle-board {
+    margin: 0; height: max(260px, calc(100dvh - 5.5rem));
+    position: sticky; top: 3.5rem;
+  }
+  .isle > .isle-hand { position: static; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+}
+
+/* ---------------------------------------------------------------- wide / table view */
+@media (min-width: 900px) {
+  .isle {
+    gap: var(--space-4);
+    grid-template-columns: minmax(200px, 270px) minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "players board hand" "players board trade";
+    align-items: start;
+  }
+  .isle > .isle-board, .isle[data-table] > .isle-board {
+    margin: 0;
+    height: max(460px, calc(100dvh - 6.5rem));
+    position: sticky; top: 4rem;
+  }
+  .isle > .isle-hand { position: static; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+  .isle[data-table] {
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "players board" "trade board" "hand board";
+  }
+}
