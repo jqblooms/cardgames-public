@@ -1,86 +1,127 @@
 /* isle layout styles. Tokens: client/DESIGN.md (CSS custom properties in style.css). */
 /*
  * Regions: .isle-players, .isle-board, .isle-trade, .isle-hand.
- * Phone portrait: the board on top filling most of the screen, the hand pinned to the bottom.
- * board.ts keeps --isle-hand-h (the hand's height) up to date so the board leaves room for it,
- * and sets [data-table] on .isle for the table view / spectators (no hand of their own).
+ *
+ * The game screen fills the viewport exactly (below the header) and never scrolls the page in normal
+ * play: the board takes whatever space the other regions leave (grid track 1fr) and board.ts fits the
+ * island into it. Layout stability rule: every region except the board has a size that does not depend
+ * on the game state (fixed-height rows, reserved space for tags, dice, notes...), so the board, and
+ * everything else, stays put for the whole game. tests/layout-audit checks this.
+ *
+ *   phone portrait / tablet portrait: board / players strip / trade bar / hand, stacked
+ *   phone landscape (short screens):  board | players + trade bar + hand
+ *   wide (>= 900 px):                 board | side column (hand, players, trade panel scrolling)
+ *   very wide (16:9 and >= 1300 px):  players | board | hand + trade
+ *   table view ([data-table], no hand): players + trade | board
  */
+
+/* ---------------------------------------------------------------- page chrome on the game screen */
+/* The room page becomes a fixed-height column: header, then the game filling the rest. */
+#app:has(.isle) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#app:has(.isle) > header.bar { flex: none; position: relative; }
+/* Banners ("Reconnecting…", host notices) float under the header instead of pushing the game down. */
+#app:has(.isle) > header.bar > .banner {
+  position: absolute; z-index: 6; left: calc(var(--frame-w) + 8px); right: calc(var(--frame-w) + 8px); top: calc(100% + 4px);
+  width: auto; box-shadow: 0 2px 0 rgba(43,30,18,.25);
+}
+#app:has(.isle) > main {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+  padding: 6px calc(var(--frame-w) + 4px) calc(var(--frame-w) + 4px + env(safe-area-inset-bottom, 0px));
+}
+#app:has(.isle) > main > .claim:empty { display: none; }
+#app:has(.isle) > main > .claim > .panel { margin: 0 0 6px; }
+#app:has(.isle) > main > .game { flex: 1 0 auto; display: flex; flex-direction: column; min-height: 0; }
+
+/* ---------------------------------------------------------------- grid */
 .isle {
-  display: grid; gap: var(--space-2);
+  flex: 1 0 auto; min-height: 0;
+  display: grid; gap: 6px;
   grid-template-columns: minmax(0, 1fr);
+  /* The board never gets smaller than this; below it the page scrolls (the hand stays pinned). */
+  grid-template-rows: minmax(220px, 1fr) auto auto auto;
   grid-template-areas: "board" "players" "trade" "hand";
 }
-.isle > section { min-width: 0; margin: 0; }
+.isle > section { min-width: 0; min-height: 0; margin: 0; }
 .isle-players { grid-area: players; }
 .isle-board { grid-area: board; }
 .isle-trade { grid-area: trade; }
 .isle-hand { grid-area: hand; }
-.isle-players:empty, .isle-trade:empty, .isle-hand:empty { display: none; }
+.isle-players:empty, .isle-hand:empty { display: none; }
+/* The trade bar comes and goes (set-up, game over): keep its row so the board doesn't resize.
+   (.tr-bar: 52 px + 4 px margins, isle-trade.css.) */
+.isle-trade:empty { display: block; height: 60px; }
+.isle[data-table] > .isle-trade:empty { display: none; }
 
-/* ---------------------------------------------------------------- phone portrait (default) */
-.isle > .isle-board {
-  /* Bleed almost to the page frame: every pixel of board helps on a phone. */
-  margin-inline: calc(var(--frame-w) + 1px - var(--gutter));
-  margin-top: calc(-1 * var(--space-2));
-  /* As tall as the island needs at full width (--ib-aspect from board.ts, + frame padding), but never
-     so tall that the pinned hand would cover it. */
-  height: clamp(260px, calc(100vw / var(--ib-aspect, 1) + 14px), calc(100dvh - var(--isle-hand-h, 150px) - 4.25rem));
-}
-@supports not (height: 100dvh) {
-  .isle > .isle-board { height: clamp(260px, calc(100vw / var(--ib-aspect, 1) + 14px), calc(100vh - var(--isle-hand-h, 150px) - 4.25rem)); }
-}
-.isle > .isle-hand {
-  position: sticky; bottom: 0; z-index: 4;
-  background: var(--bg);
-  padding-bottom: calc(var(--frame-w) + env(safe-area-inset-bottom, 0px));
-  margin-inline: calc(var(--frame-w) + 1px - var(--gutter));
-  padding-inline: calc(var(--gutter) - var(--frame-w) - 1px);
-  border-top: 1px solid var(--rule);
-  box-shadow: 0 -3px 0 var(--bg), 0 -4px 0 rgba(148,105,12,.35);
-}
-/* The table view has no hand, so the board takes the screen. */
-.isle[data-table] > .isle-board { height: clamp(260px, calc(100vw / var(--ib-aspect, 1) + 14px), calc(100dvh - 4.25rem)); }
+/* Your hand is always on screen: pinned to the bottom if the page ever has to scroll. */
+.isle > .isle-hand { position: sticky; bottom: 0; z-index: 4; background: var(--bg); display: flex; flex-direction: column; }
+.isle > .isle-hand > .ih-panel { flex: 1; }
+/* Game over: the final scores replace the hand and keep its height exactly (board.ts keeps
+   --isle-hand-h up to date); a long list scrolls inside. */
+.isle > .isle-hand:has(.ih-over) { height: var(--isle-hand-h, auto); }
+.isle > .isle-hand:has(.ih-over) > .ih-panel { min-height: 0; overflow-y: auto; }
 
-/* ---------------------------------------------------------------- phone landscape / small tablet */
-@media (orientation: landscape) and (min-width: 600px) and (max-width: 899px) {
+/* ---------------------------------------------------------------- phone landscape / short screens */
+/* Short screens: a slimmer header leaves the height to the game. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #app:has(.isle) > header.bar { padding-top: calc(var(--frame-w) + 1px); padding-bottom: 3px; }
+  #app:has(.isle) > header.bar .title { font-size: 1.1rem; }
+  #app:has(.isle) > header.bar button.menu { min-height: 36px; padding-top: 3px; padding-bottom: 5px; }
+}
+/* Three columns: the board at full height, the players as a narrow column of cards, then the trade
+   bar over your hand. (Stacking the players above the hand didn't fit in ~330 px of height.) */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 560px) and (max-width: 899px) {
   .isle {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 40%);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: "board players" "board hand" "board trade";
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) 106px minmax(300px, 38%);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "board players trade" "board players hand";
   }
-  .isle > .isle-board, .isle[data-table] > .isle-board {
-    margin: 0; height: max(260px, calc(100dvh - 5.5rem));
-    position: sticky; top: 3.5rem;
+  /* The board's hint bar (Confirm / Cancel) moves over the trade bar's place, top right, so the island
+     gets the board's full height. (While idle it is hidden and the trade bar shows.) */
+  .isle { position: relative; }
+  .isle > .isle-board { position: static; }
+  .isle > .isle-board .ib-stage { position: relative; }
+  .isle > .isle-board .ib-hint {
+    top: 0; bottom: auto; left: auto; right: 0; width: max(300px, 38%); height: 60px;
+    border: 1px solid var(--gold-deep); border-radius: var(--radius); box-shadow: 0 2px 0 rgba(43,30,18,.25);
   }
-  .isle > .isle-hand { position: static; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+  .isle > .isle-hand { background: none; }
+  /* the hand fills the column; its rows spread out instead of leaving a gap above it */
+  .isle > .isle-hand > .ih-panel { justify-content: space-evenly; }
 }
 
-/* ---------------------------------------------------------------- wide / table view */
+/* ---------------------------------------------------------------- wide: board + side column */
 @media (min-width: 900px) {
-  /* The board column is exactly as wide as the island at full screen height (capped so the side
-     columns keep 560px between them); the hand/trade column gets the larger share so the hand's cards
-     and text stay readable (it was ~280 px at 1280 px wide). */
+  #app:has(.isle) > main { padding: 10px calc(var(--frame-w) + 12px) calc(var(--frame-w) + 10px); }
   .isle {
-    --ib-h: max(460px, calc(100dvh - 6.5rem));
-    gap: var(--space-4);
-    grid-template-columns: minmax(190px, .75fr) min(calc(var(--ib-h) * var(--ib-aspect, 1) + 14px), calc(100vw - 2 * var(--gutter) - 2 * var(--space-4) - 560px)) minmax(340px, 1.3fr);
-    grid-template-rows: auto 1fr;
+    gap: 10px 14px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 32%, 460px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "board hand" "board players" "board trade";
+    height: 0; /* sized by the flex column (the viewport), never by its content */
+  }
+  .isle > .isle-hand { position: static; background: none; }
+  /* The trade panel takes the rest of the side column and scrolls on its own. */
+  .isle > .isle-trade { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
+  .isle-trade:empty { height: auto; }
+}
+
+/* ---------------------------------------------------------------- very wide (16:9 laptops, TVs): three columns */
+/* Only where the board is limited by the screen's height anyway, so the extra column costs it nothing. */
+@media (min-width: 1300px) and (min-aspect-ratio: 17/10) {
+  .isle {
+    /* The board column is as wide as the island at full height (capped so the side columns keep 600 px). */
+    --ib-w: min(calc((100dvh - 6.5rem - var(--tap) - 8px) * var(--ib-aspect, 1.039) + 14px), calc(100vw - 2 * var(--frame-w) - 24px - 28px - 600px));
+    grid-template-columns: minmax(240px, .8fr) var(--ib-w) minmax(360px, 1.2fr);
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "players board hand" "players board trade";
-    align-items: start;
   }
-  .isle > .isle-board, .isle[data-table] > .isle-board {
-    margin: 0;
-    height: min(var(--ib-h), calc((100vw - 2 * var(--gutter) - 2 * var(--space-4) - 560px) / var(--ib-aspect, 1) + 14px));
-    position: sticky; top: 4rem;
-  }
-  /* The players list stays in view while the trade column scrolls the page. */
-  .isle > .isle-players { position: sticky; top: 4rem; }
-  /* Your hand stays in view at the top of its column while you scroll the trade panel. */
-  .isle > .isle-hand { position: sticky; top: 4rem; z-index: 3; margin: 0; padding: 0; border: 0; box-shadow: none; background: var(--bg); }
+  .isle > .isle-players { overflow-y: auto; scrollbar-width: thin; }
+  /* Table view (no hand of its own): turn summary, players and offers on the left, the board large. */
   .isle[data-table] {
-    grid-template-columns: minmax(220px, 1fr) min(calc(var(--ib-h) * var(--ib-aspect, 1) + 14px), calc(100vw - 2 * var(--gutter) - var(--space-4) - 260px));
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: "players board" "trade board" "hand board";
+    --ib-w: min(calc((100dvh - 6.5rem) * var(--ib-aspect, 1.039) + 14px), calc(100vw - 2 * var(--frame-w) - 24px - 14px - 420px));
+    grid-template-columns: minmax(420px, 1fr) var(--ib-w);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "hand board" "players board" "trade board";
   }
 }

@@ -1,0 +1,138 @@
+/* isle in-game help (games/isle/help.ts, help-content.ts) and turn feedback bits in the hand
+   (the "?" button, the armed End turn button, the your-turn nudge). Tokens: client/DESIGN.md. */
+
+/* ------------------------------------------------------------------ hand: "?" button, end-turn check */
+.isle-hand .ih-help {
+  flex: none; order: 9; width: var(--tap); min-width: var(--tap); padding: 0; margin-left: -2px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--sea-ink);
+}
+.isle-hand .ih-help svg { display: block; }
+.isle-hand .ih-primary button.ih-armed {
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px var(--gold), 0 0 0 3px var(--gold), 0 2px 0 var(--accent-edge);
+}
+
+/* While End turn asks "…? Tap again", the question gets the dice's and the "?"'s room. */
+.isle-hand .ih-top:has(.ih-armed) .ih-dice, .isle-hand .ih-top:has(.ih-armed) .ih-help { display: none; }
+
+/* A short pulse on the hand when it becomes your turn (help.ts sets [data-nudge] for ~2 s). */
+@media (prefers-reduced-motion: no-preference) {
+  .isle[data-nudge] .isle-hand .ih-panel.my-turn { animation: hl-nudge .7s ease-out 2; }
+  .isle[data-nudge] .isle-hand .ih-prompt.you { animation: hl-nudge-text .7s ease-out 2; }
+}
+@keyframes hl-nudge {
+  0% { box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--crimson), 0 0 0 0 rgba(232, 185, 35, .9); }
+  100% { box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--crimson), 0 0 0 9px rgba(232, 185, 35, 0); }
+}
+@keyframes hl-nudge-text { 0%, 100% { transform: none; } 30% { transform: translateX(3px); } 60% { transform: translateX(-2px); } }
+
+/* ------------------------------------------------------------------ help sheet (phones: bottom sheet) */
+.isle-help { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; }
+.isle-help[hidden] { display: none; }
+.isle-help .hl-scrim { position: absolute; inset: 0; background: var(--backdrop); }
+.isle-help .hl-panel {
+  --heading: var(--surface-heading); --muted: var(--surface-muted);
+  position: relative; width: 100%; max-width: 560px; max-height: 86vh; max-height: 86dvh;
+  display: flex; flex-direction: column; outline: none;
+  background: var(--surface); color: var(--surface-text);
+  border-top: 6px solid var(--frame); border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: inset 0 1px 0 var(--frame-rule), 0 -2px 0 rgba(0, 0, 0, .15);
+}
+.isle-help .hl-head {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-4) 0; border-bottom: 1px solid var(--gold-deep);
+}
+.isle-help .hl-head h2 { flex: 1; margin: 6px 0; font-size: 1.7rem; color: var(--crimson); }
+.isle-help .hl-find { padding: var(--space-2) var(--space-4); }
+.isle-help .hl-search { width: 100%; box-sizing: border-box; font-style: italic; }
+.isle-help .hl-scroll {
+  flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+.isle-help .hl-empty { font-style: italic; color: var(--surface-muted); }
+
+/* sections: collapsible, rulebook headings with a gold rule */
+.isle-help .hl-sec { border-bottom: 1px dotted rgba(148, 105, 12, .6); }
+.isle-help .hl-sec > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2);
+  min-height: var(--tap); font: 700 1.25rem/1.1 var(--font-display); color: var(--sea-ink);
+}
+.isle-help .hl-sec > summary::-webkit-details-marker { display: none; }
+.isle-help .hl-sec > summary::before {
+  content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px;
+  border-right: 2px solid var(--gold-deep); border-bottom: 2px solid var(--gold-deep); transform: rotate(-45deg);
+}
+.isle-help .hl-sec[open] > summary::before { transform: rotate(45deg) translate(-2px, -1px); }
+.isle-help .hl-sec > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.isle-help .hl-body { padding: 0 0 var(--space-3); font-size: 1rem; line-height: 1.38; }
+.isle-help .hl-body p { margin: var(--space-2) 0; }
+.isle-help .hl-body h4 {
+  margin: var(--space-3) 0 var(--space-1); font: 700 1.05rem var(--font-display); color: var(--crimson);
+}
+.isle-help .hl-list, .isle-help .hl-steps { margin: var(--space-1) 0; padding-left: 1.3em; }
+.isle-help .hl-list li, .isle-help .hl-steps li { margin: 3px 0; }
+.isle-help .hl-list li::marker { color: var(--gold-deep); }
+.isle-help .hl-steps li::marker { color: var(--crimson); font: 700 1em var(--font-display); font-variant-numeric: lining-nums; }
+
+/* building costs card */
+.isle-help .hl-costs {
+  margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); background: var(--parchment-lo); color: var(--ink);
+  border: 1px solid var(--gold-deep); border-radius: var(--radius); box-shadow: inset 0 0 0 3px var(--parchment-lo), inset 0 0 0 4px rgba(148, 105, 12, .5);
+}
+.isle-help .hl-build {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name cost" "note note";
+  gap: 2px var(--space-2); align-items: center; padding: 6px 0; border-bottom: 1px dotted rgba(102, 80, 47, .45);
+}
+.isle-help .hl-build:last-child { border-bottom: 0; }
+.isle-help .hl-build-name { grid-area: name; display: flex; align-items: center; gap: 6px; font: 700 1.08rem var(--font-display); }
+.isle-help .hl-pts { font: 700 .8rem var(--font-display); background: var(--gold-pale); border: 1px solid var(--gold-deep); padding: 0 4px; border-radius: 2px; font-variant-numeric: lining-nums; }
+.isle-help .hl-cost { grid-area: cost; display: inline-flex; gap: 3px; }
+.isle-help .hl-cost .ic-s, .isle-help .hl-rate .ic-s { --w: 22px; --h: 31px; border-radius: 3px; }
+.isle-help .hl-note { grid-area: note; font-size: .92rem; color: var(--ink-soft); font-style: italic; }
+.isle-help .hl-devicon { display: inline-flex; width: 18px; height: 18px; color: var(--sea-deep); }
+.isle-help .hl-devicon svg { width: 100%; height: 100%; }
+
+/* development cards */
+.isle-help .hl-devs { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0; }
+.isle-help .hl-dev { display: flex; gap: var(--space-3); align-items: flex-start; }
+.isle-help .hl-dev p { margin: 1px 0 0; }
+.isle-help .hl-dev strong { font: 700 1.08rem var(--font-display); color: var(--sea-ink); }
+.isle-help .hl-count { color: var(--surface-muted); font-variant-numeric: lining-nums; }
+
+/* tables: trade rates, points, dice odds */
+.isle-help table { border-collapse: collapse; margin: var(--space-2) 0; }
+.isle-help th, .isle-help td { padding: 3px 8px 3px 0; text-align: left; vertical-align: top; border-bottom: 1px dotted rgba(102, 80, 47, .45); }
+.isle-help th { font: 700 1.05rem var(--font-display); font-variant-numeric: lining-nums; white-space: nowrap; color: var(--crimson); }
+.isle-help td.num { text-align: right; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.isle-help .hl-points { min-width: 60%; }
+.isle-help .hl-odds thead th { font-size: .9rem; color: var(--surface-muted); }
+.isle-help .hl-odds tbody th { color: var(--ink); text-align: center; min-width: 2em; }
+.isle-help .hl-odds .hot th { color: var(--crimson); }
+.isle-help .hl-odds .seven th, .isle-help .hl-odds .seven td { font-style: italic; color: var(--surface-muted); }
+.isle-help .hl-pips { white-space: nowrap; }
+.isle-help .hl-pips i { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+.isle-help .hot .hl-pips i { background: var(--crimson); }
+.isle-help .seven .hl-pips i { background: var(--surface-muted); }
+.isle-help .hl-yours { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.isle-help .hl-rate { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: lining-nums; }
+
+/* settings */
+.isle-help .hl-settings { margin-top: var(--space-4); padding-top: var(--space-2); border-top: 1px solid var(--gold-deep); }
+.isle-help .hl-settings h3 { margin: 4px 0 var(--space-2); font-size: 1.25rem; color: var(--sea-ink); }
+.isle-help .hl-set { display: flex; gap: var(--space-3); align-items: flex-start; padding: 6px 0; min-height: var(--tap); }
+.isle-help .hl-set input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--crimson); }
+.isle-help .hl-set label { display: flex; flex-direction: column; cursor: pointer; }
+.isle-help .hl-set small { color: var(--surface-muted); font-style: italic; font-size: .9rem; }
+
+/* ------------------------------------------------------------------ wide screens: side panel */
+@media (min-width: 900px) {
+  /* On the left, over the players column: the board and your hand (right column) stay usable,
+     with no backdrop; clicks outside the panel pass through. */
+  .isle-help { pointer-events: none; justify-content: flex-start; align-items: stretch; }
+  .isle-help .hl-scrim { display: none; }
+  .isle-help .hl-panel {
+    pointer-events: auto; width: 400px; max-width: 40vw; max-height: none; height: 100%;
+    border-top: 0; border-right: 6px solid var(--frame); border-radius: 0;
+    box-shadow: inset -1px 0 0 var(--frame-rule), 2px 0 0 rgba(0, 0, 0, .12);
+  }
+  .isle-help .hl-head { padding-top: var(--space-3); }
+}

@@ -20,11 +20,12 @@
 .isle .ic-sym svg { width: 62%; height: auto; max-height: 80%; }
 .isle .ic-s .ic-sym svg { width: 78%; }
 .isle .ic-band {
-  width: 100%; padding: 2px 1px 3px; text-align: center; font-size: .62rem; letter-spacing: .01em;
+  /* Sized from the card's width (not rem) so labels fit at every root font size (no "Lumb…"). */
+  width: 100%; padding: 2px 1px 3px; text-align: center; font-size: calc(var(--w) * .235); letter-spacing: 0;
   background: rgba(255, 251, 234, .92); color: var(--ink); border-top: 1px solid rgba(148, 105, 12, .55);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.isle .ic-l .ic-band { font-size: .78rem; }
+.isle .ic-l .ic-band { font-size: calc(var(--w) * .23); }
 /* placeholder resource faces: flat terrain colour + drawn symbol */
 .isle .ic-res:not(.art) { color: #fffbea; }
 .isle .ic-res.r-brick:not(.art) { background: var(--hills); }
@@ -36,7 +37,10 @@
 .isle .ic-s.ic-res:not(.art) { box-shadow: 0 1px 0 rgba(43,30,18,.3); border-color: rgba(43,30,18,.45); }
 /* placeholder development cards: parchment with a sea-ink emblem */
 .isle .ic-dev:not(.art) { color: var(--sea-ink); }
-.isle .ic-m.ic-dev:not(.art) .ic-band { font: 600 .6rem/1.1 var(--font-body); letter-spacing: -.01em; padding: 2px 0 3px; }
+.isle .ic-m.ic-dev:not(.art) .ic-band { font: 600 calc(var(--w) * .22)/1.05 var(--font-body); letter-spacing: -.01em; padding: 2px 0 3px; }
+/* Development card titles: short on small cards, full (up to two lines) on big ones. */
+.isle .ic-band .ic-full { display: none; }
+.isle .ic-band .ic-short { display: inline; }
 .isle .ic-dev:not(.art) .ic-band { background: var(--sea-deep); color: var(--on-crimson); border-top-color: var(--gold-deep); }
 .isle .ic-dev.d-victoryPoint:not(.art) { color: var(--crimson); }
 /* card backs */
@@ -117,9 +121,14 @@
   background: var(--parchment-lo); color: var(--ink); border: 1px dashed var(--gold-deep); border-radius: var(--radius);
   font-size: .92rem; line-height: 1.15;
 }
-.isle-hand .ih-bar > span { flex: 1; min-width: 0; font-style: italic; }
+.isle-hand .ih-bar { flex-wrap: wrap; }
+/* the text takes the row; buttons drop below it when the column is too narrow for both */
+.isle-hand .ih-bar > span { flex: 1 1 180px; min-width: 0; font-style: italic; }
+.isle-hand .ih-bar > span + button { margin-left: auto; }
 .isle-hand .ih-bar strong { font-style: normal; font-family: var(--font-display); color: var(--crimson); }
 .isle-hand .ih-bar.alert { border: 1px solid var(--crimson); }
+.isle-hand .ih-bar.play { border: 1px solid var(--crimson); background: var(--parchment-hi); }
+.isle-hand .ih-bar .ih-why2 { color: var(--ink-soft); }
 .isle-hand .ih-bar button { flex: none; }
 
 /* cards in hand */
@@ -130,28 +139,56 @@
 }
 .isle-hand .ih-res { display: flex; align-items: flex-end; gap: 8px; flex: none; }
 .isle-hand .ih-stack {
-  --step: 7px; position: relative; flex: none;
+  --step: 7px; position: relative; flex: none; display: block; min-width: 0; cursor: pointer;
   width: calc(40px + (var(--n) - 1) * var(--step)); height: 56px;
+  -webkit-touch-callout: none; user-select: none; touch-action: manipulation;
 }
+.isle-hand .ih-stack .ic { transition: transform .12s; }
+/* only the top card of a pile shows its title (no stray "L" peeking out) */
+.isle-hand .ih-stack .ic:not(:nth-last-child(2)) .ic-band { color: transparent; }
+.isle-hand .ih-stack:hover .ic, .isle-hand .ih-stack.tipped .ic { translate: 0 -3px; }
+.isle-hand .ih-stack:focus-visible { outline-offset: 4px; }
 .isle-hand .ih-stack .ic { position: absolute; left: calc(var(--i) * var(--step)); top: 0; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 1.5deg)); transform-origin: 50% 120%; }
 .isle .ih-count {
   position: absolute; right: -5px; top: -6px; z-index: 2; min-width: 20px; text-align: center;
   font-size: .9rem; padding: 0 5px 1px; font-variant-numeric: lining-nums; line-height: 1.25;
 }
-.isle-hand .ih-total, .isle-hand .ih-empty { font-style: italic; color: var(--surface-muted); font-size: .95rem; align-self: center; white-space: nowrap; }
+.isle-hand .ih-empty { font-style: italic; color: var(--surface-muted); font-size: .95rem; align-self: center; white-space: nowrap; }
+.isle-hand .ih-side { flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.isle-hand .ih-total { font: italic .85rem/1 var(--font-body); color: var(--surface-muted); white-space: nowrap; font-variant-numeric: lining-nums; }
+.isle-hand .ih-total.over { color: var(--crimson); font-weight: 600; }
+/* what a resource is for (hover / long press) */
+.isle-hand .ih-hand { position: relative; }
+.isle-hand .ih-tip {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 2px); z-index: 5;
+  padding: 4px 8px 5px; border-radius: var(--radius); background: var(--walnut); color: var(--parchment-hi);
+  box-shadow: inset 0 0 0 2px var(--walnut), inset 0 0 0 3px var(--gold-deep), 0 1px 0 rgba(0,0,0,.25);
+  font-size: .92rem; line-height: 1.25; pointer-events: none;
+}
+.isle-hand .ih-tip strong { font-family: var(--font-display); color: var(--gold-pale); }
+.isle-hand .ih-tip em { color: var(--gold-pale); }
 .isle-hand .ih-devs { display: flex; gap: 8px; align-items: flex-end; flex: none; padding-left: 10px; border-left: 1px solid rgba(148,105,12,.4); }
-.isle-hand .ih-dev { position: relative; display: inline-flex; flex: none; min-height: 0; min-width: 0; padding: 0; }
+.isle-hand .ih-dev { position: relative; display: inline-flex; flex: none; min-height: 0; min-width: 0; padding: 0; cursor: pointer; }
 .isle-hand .ih-dev.fresh .ic { opacity: .6; filter: saturate(.6); }
 .isle-hand button.ih-dev.playable .ic { box-shadow: 0 0 0 2px var(--gold), 0 2px 0 var(--gold-deep); }
 .isle-hand button.ih-dev.playable:hover .ic { transform: translateY(-2px); }
 .isle-hand button.ih-dev.sel .ic { box-shadow: 0 0 0 3px var(--crimson), 0 2px 0 var(--crimson-deep); transform: translateY(-4px); }
 .isle-hand .ih-new {
-  position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); z-index: 2;
-  background: var(--sea-ink); color: var(--on-crimson); font: italic .72rem/1.2 var(--font-body);
-  padding: 0 4px 1px; border-radius: 2px; white-space: nowrap;
+  position: absolute; left: 50%; top: -7px; transform: translateX(-50%); z-index: 2;
+  background: var(--sea-ink); color: var(--on-crimson); font: italic .78rem/1.2 var(--font-body);
+  padding: 0 5px 1px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+.isle-hand .ih-dev.fresh .ic { outline: 1px dashed var(--sea-ink); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .isle-hand .ih-dev.just .ic { animation: ih-bought .9s cubic-bezier(.2,.7,.3,1); }
+}
+@keyframes ih-bought {
+  0% { transform: translateY(-18px) scale(1.25); opacity: 0; }
+  50% { transform: translateY(-4px) scale(1.08); opacity: 1; box-shadow: 0 0 0 3px var(--gold); }
+  100% { transform: none; }
 }
 .isle-hand .ih-vp {
-  flex: none; align-self: center; display: flex; flex-direction: column; align-items: center;
+  flex: none; display: flex; flex-direction: column; align-items: center;
   min-width: 44px; padding: 3px 6px 4px; border: 1px solid var(--gold-deep); border-radius: var(--radius);
   background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 3px rgba(43,30,18,.25);
   font-family: var(--font-display); font-variant-numeric: lining-nums; line-height: 1;
@@ -174,6 +211,13 @@
 .isle-hand .ih-devicon svg { width: 100%; height: 100%; }
 .isle-hand .ih-cost { display: inline-flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
 .isle-hand .ih-cost .ic.short { opacity: .32; }
+.isle-hand .ih-cost .ic.dup { margin-left: calc(var(--w) * -.4); }
+.isle-hand .ih-cost { flex-wrap: nowrap; gap: 3px; }
+/* "need [ore]": only the missing cards, while it's your turn to build */
+.isle-hand .ih-need { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; white-space: nowrap; }
+.isle-hand .ih-need-t { font: italic .8rem/1 var(--font-body); color: var(--crimson); }
+.isle-hand .ih-build.tradefor { background: transparent; border-style: dashed; border-color: var(--gold-deep); box-shadow: none; }
+.isle-hand .ih-build.tradefor .ih-build-name { color: var(--surface-muted); }
 .isle-hand .ih-why { font: italic .8rem/1.1 var(--font-body); color: var(--surface-muted); }
 .isle-hand .ih-build:disabled { opacity: 1; background: transparent; box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px rgba(148,105,12,.2); border-color: rgba(148,105,12,.45); }
 .isle-hand .ih-build:disabled .ih-build-name { color: var(--surface-muted); }
@@ -230,10 +274,16 @@
 .isle .ih-choice.on .ic { box-shadow: 0 0 0 3px var(--crimson), 0 2px 0 var(--crimson-deep); }
 .isle .ih-choice-cap { font: italic .85rem/1.1 var(--font-body); color: var(--surface-muted); font-variant-numeric: lining-nums; }
 .isle .ih-step { display: flex; gap: 2px; }
-.isle .ih-step button { min-width: 30px; width: 30px; padding: 0 0 3px; font-size: 1.3rem; }
-.isle .ih-sheet-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.isle .ih-tally { flex: 1; font-size: 1.05rem; font-variant-numeric: lining-nums; }
+.isle .ih-step { gap: 4px; width: 100%; max-width: 84px; }
+.isle .ih-step button { flex: 1; min-width: 0; min-height: var(--tap); padding: 0 0 3px; font-size: 1.4rem; }
+.isle .ih-sheet-foot { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.isle .ih-sheet-row { display: flex; align-items: center; gap: 8px; }
+.isle .ih-tally { flex: 1; min-width: 0; font-size: 1.05rem; font-variant-numeric: lining-nums; line-height: 1.2; }
 .isle .ih-tally strong { font: 700 1.4rem var(--font-display); color: var(--crimson); }
+.isle .ih-tally small { font-size: .95rem; color: var(--surface-muted); font-style: italic; }
+.isle .ih-tally .ih-after { display: block; }
+/* the confirm button: big, at the bottom, in thumb reach */
+.isle .ih-confirm { flex: 1; min-height: 54px; font-size: 1.35rem; }
 
 /* ------------------------------------------------------------------ sizes follow the hand's own width
    (phone dock ~360 px, wide-screen side column ~260-340 px, landscape tablets wider) */
@@ -254,15 +304,73 @@
   .isle-hand .ih-build { font-size: .95rem; }
   .isle-hand .ih-scroll { flex-wrap: wrap; row-gap: 10px; }
 }
-@container ihand (min-width: 420px) {
-  .isle-hand .ih-build { font-size: .98rem; }
-  .isle-hand .ih-build-name { padding-right: 10px; }
+/* Wide screens (side column ~340-520 px): bigger cards that wrap onto two rows instead of scrolling,
+   full development card titles. Phones keep 40 px cards in a row that scrolls sideways. */
+@media (min-width: 900px) {
+@container ihand (min-width: 330px) {
+  .isle-hand .ic-m { --w: 50px; --h: 70px; }
+  .isle-hand .ih-stack { --step: 6px; width: calc(50px + (var(--n) - 1) * var(--step)); height: 70px; }
+  .isle-hand .ih-scroll { flex-wrap: wrap; row-gap: 12px; overflow: visible; padding-top: 9px; }
+  .isle-hand .ih-res { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; row-gap: 10px; }
+  .isle-hand .ih-devs { border-left: 0; padding-left: 0; }
+  .isle-hand .ic-m.ic-dev .ic-band .ic-full { display: inline; white-space: normal; }
+  .isle-hand .ic-m.ic-dev .ic-band .ic-short { display: none; }
+  .isle-hand .ic-m.ic-dev .ic-band { white-space: normal; min-height: 2.15em; display: flex; align-items: center; justify-content: center; }
+  .isle-hand .ih-hand { min-height: 80px; }
+  .isle-hand .ih-build .ic-s { --w: 15px; --h: 21px; }
+}
 }
 @container ihand (min-width: 520px) {
   .isle-hand .ih-panel { padding: 10px 12px 8px; gap: 8px; }
-  .isle-hand .ic-m { --w: 46px; --h: 64px; }
-  .isle-hand .ih-stack { width: calc(46px + (var(--n) - 1) * var(--step)); height: 64px; --step: 9px; }
-  .isle-hand .ih-hand { min-height: 72px; }
+  .isle-hand .ic-m { --w: 58px; --h: 81px; }
+  .isle-hand .ih-stack { width: calc(58px + (var(--n) - 1) * var(--step)); height: 81px; --step: 9px; }
+  .isle-hand .ih-hand { min-height: 88px; }
   .isle-hand .ih-die { --d: 34px; }
   .isle-hand .ih-prompt { font-size: 1.25rem; }
 }
+
+/* ------------------------------------------------------------------ layout stability (sizes only)
+   Owned by the layout pass (tests/layout-audit): every row of the hand has a fixed height, so the dock
+   (and on phones the board above it) never changes size during play. Content scrolls or truncates
+   inside its row instead of growing it. */
+.isle-hand .ih-top { flex-wrap: nowrap; height: var(--tap); min-height: 0; }
+/* Dice on the left and always taking their space (blank before the first roll), so the prompt and the
+   main button don't slide when dice appear or the button changes. */
+.isle .ih-top .ih-dice { order: -1; }
+.isle .ih-top .ih-dice.empty { display: inline-flex; }
+.isle .ih-top .ih-dice.empty::before, .isle .ih-top .ih-dice.empty::after {
+  content: ""; box-sizing: border-box; width: 30px; height: 30px; border-radius: 6px; border: 1px dashed rgba(148, 105, 12, .5);
+}
+/* "Roll dice" and "End turn" take the same width. */
+.isle-hand .ih-primary button { min-width: 6.4em; }
+.isle-hand .ih-hand { height: 64px; min-height: 0; }
+.isle-hand .ih-scroll { flex-wrap: nowrap; align-self: stretch; overflow-y: hidden; }
+.isle-hand .ih-builds { grid-auto-rows: 52px; }
+.isle-hand .ih-build { height: 52px; overflow: hidden; }
+.isle-hand .ih-bar { height: 52px; min-height: 0; overflow: hidden; }
+.isle-hand .ih-notes { height: 24px; overflow: hidden; align-items: center; }
+.isle-hand .ih-notes.empty { visibility: hidden; }
+.isle-hand .ih-notes.old li { color: var(--ink-soft); }
+.isle-hand .ih-panel.expanded .ih-notes { height: auto; }
+.isle-hand .ih-more { min-height: 22px; line-height: 1.1; }
+@container ihand (min-width: 520px) {
+  .isle-hand .ih-hand { height: 72px; }
+  .isle .ih-top .ih-dice.empty::before, .isle .ih-top .ih-dice.empty::after { width: 34px; height: 34px; }
+}
+@container ihand (max-width: 329px) {
+  /* (the narrow rules above put the prompt on its own line and the builds in two rows; on a 360 px
+     phone that made the dock 90 px taller, so keep one row here and let names shrink instead) */
+  .isle-hand .ih-prompt { flex-basis: auto; }
+  .isle-hand .ih-builds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .isle-hand .ih-build { font-size: min(.86rem, 3.9cqi); }
+  .isle-hand .ih-scroll { flex-wrap: nowrap; }
+}
+/* Cost icons stay on one line (a second line pushed the tile's name out of its fixed height). */
+.isle-hand .ih-cost { flex-wrap: nowrap; }
+@container ihand (max-width: 419px) { .isle-hand .ih-cost .ic-s { --w: 10px; --h: 14px; } }
+/* Game over: the final scores fit in the hand's usual height (the layout keeps that height, see
+   isle-layout.css); in the table view, two columns so the side panel doesn't grow. */
+.isle-hand .ih-over-title { margin-bottom: 4px; padding: 3px 0; }
+.isle-hand .ih-final li { padding-top: 1px; padding-bottom: 1px; }
+.isle-hand .ih-final strong { line-height: 1.1; }
+.isle[data-table] .isle-hand .ih-final { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }

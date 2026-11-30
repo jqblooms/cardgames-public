@@ -170,7 +170,11 @@ button.primary {
   background: var(--accent); color: var(--accent-text); border-color: var(--accent-edge);
   box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(246, 220, 122, .7), 0 2px 0 var(--accent-edge);
 }
-button.primary:hover:not(:disabled) { background-color: #9a1a21; }
+a.button.primary {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent-edge);
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(246, 220, 122, .7), 0 2px 0 var(--accent-edge);
+}
+button.primary:hover:not(:disabled), a.button.primary:hover { background-color: #9a1a21; }
 button.primary:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(246,220,122,.7), 0 1px 0 var(--accent-edge); }
 button.big { width: 100%; padding: 12px; font-size: 1.45rem; min-height: 54px; }
 button.small { font-size: 1.05rem; padding: 6px 12px 8px; }
@@ -244,10 +248,16 @@ header button.small {
 }
 header button.menu { padding: 6px 12px 8px 10px; gap: 6px; flex: none; }
 header :focus-visible { outline-color: var(--gold-pale); }
+/* Connection / pause notices float just under the header band (absolutely placed), so the page
+   below never jumps when they come and go. */
 .banner {
-  width: 100%; text-align: center; background: var(--parchment); color: var(--crimson);
-  border: 1px solid var(--gold); border-radius: 2px; padding: 2px 8px; font-size: 1rem; font-style: italic;
+  position: absolute; left: calc(var(--gutter) + 2px); right: calc(var(--gutter) + 2px); top: calc(100% + 4px);
+  text-align: center; background: var(--parchment); color: var(--crimson);
+  border: 1px solid var(--gold); border-radius: 2px; padding: 4px 10px; font-size: 1rem; font-style: italic;
+  box-shadow: inset 0 0 0 2px var(--parchment), inset 0 0 0 3px rgba(148,105,12,.35), 0 2px 6px rgba(43,30,18,.25);
 }
+.banner.down { color: var(--ink); background: var(--gold-pale); border-color: var(--gold-deep);
+  box-shadow: inset 0 0 0 2px var(--gold-pale), inset 0 0 0 3px rgba(148,105,12,.45), 0 2px 6px rgba(43,30,18,.25); }
 /* Connection lamp: a small round wooden token. */
 .dot {
   width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none;
@@ -414,6 +424,70 @@ ul.tiplist li { margin: var(--space-1) 0; }
 ul.tiplist li::marker { color: var(--gold-deep); }
 p.hosthint { margin-top: var(--space-3); font-style: italic; }
 
+/* ------------------------------------------------------------------ pre-game pages: home, consoles, lobby */
+p.lead { text-align: center; color: var(--muted); margin: 0 auto var(--space-3); max-width: 30em; }
+h4 { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--heading); margin: var(--space-3) 0 var(--space-1); letter-spacing: .02em; }
+.fieldlabel { display: block; font-weight: 600; margin: 0 0 var(--space-1); }
+.codehelp { margin: var(--space-1) 0 0; }
+form.nameform input { font-size: 1.2rem; }
+/* Something went wrong / needs attention: a panel with a crimson rule on the left. */
+/* On a panel (parchment in both themes) errors stay crimson. */
+.panel { --danger: var(--crimson); }
+.panel.notice { border-left: 4px solid var(--crimson); }
+.panel.notice > p:first-child strong, .panel.notice > h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--crimson); }
+.panel.notice > h2 { margin: 0 0 var(--space-1); display: block; }
+.panel.notice > h2::after { content: none; }
+.panel.notice .error { font-style: italic; }
+.panel.notice .row { margin-top: var(--space-3); }
+.panel.notice .row .button { margin: 0; }
+.notice-line { color: var(--danger); font-style: italic; margin: 0 0 var(--space-2); }
+.connecting { padding-top: var(--space-6); }
+/* The room code inline in a sentence: a small gold plaque. */
+.inlinecode {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: .14em; color: var(--ink); background: var(--gold);
+  border: 1px solid var(--gold-deep); border-radius: 2px; padding: 0 3px 1px 6px; white-space: nowrap;
+}
+strong.addr { font-variant-numeric: lining-nums; }
+/* Item with its own buttons (saved games, games you host). */
+.listitem.split > .grow { display: flex; flex-direction: column; gap: 2px; }
+.listitem.split .muted { font-variant-numeric: lining-nums; }
+.itemactions { flex-wrap: nowrap; flex: none; }
+@media (max-width: 480px) {
+  .listitem.split.save, .webhost .listitem.split { flex-direction: column; align-items: stretch; }
+  .listitem.split.save .itemactions, .webhost .listitem.split .itemactions { justify-content: flex-end; }
+}
+/* New game: one tile per game, two across on wider screens. */
+.gamegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 var(--space-3); }
+/* Open now (host console): one card per room, its code and join details first. */
+.panel.roomcard { padding: var(--space-3) var(--space-4) var(--space-4); }
+.roomcard-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.roomcard-head .grow { display: flex; flex-direction: column; }
+.roomcard-name { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; color: var(--crimson); }
+.roomcard-actions { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px dotted var(--surface-line); }
+.roomcard-actions .button { margin: 0; }
+.roomcard-actions button.danger { margin-left: auto; }
+/* "Use a different passphrase" and similar folded extras. */
+details.fold > summary { cursor: pointer; color: var(--heading); min-height: var(--tap); display: flex; align-items: center; font-style: italic; }
+details.fold[open] > summary { margin-bottom: var(--space-2); }
+.panel.art-status form.row { margin-top: var(--space-2); }
+/* Home: rejoin a game this browser has a seat in. */
+a.listitem.rejoin { margin: var(--space-2) 0; }
+.home .offers:not(:empty) { margin-bottom: var(--space-4); }
+.status { font-style: italic; }
+
+/* Lobby. On wide screens the host's lobby has two columns: people on the left, options + Start on the right. */
+.lobby .meactions { margin: var(--space-2) 0; }
+.lobby .waiting { margin-top: var(--space-5); font-style: italic; }
+.panel.start .startnote { text-align: center; margin: var(--space-2) 0 0; }
+.lobby .invite .joininfo { margin-top: var(--space-1); }
+@media (min-width: 1000px) {
+  .narrow.lobby.hostlobby {
+    max-width: 1080px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    gap: 0 var(--space-6); align-items: start;
+  }
+  .hostlobby > .panel.start { position: sticky; top: 84px; margin-top: var(--space-5); }
+}
+
 /* ------------------------------------------------------------------ menu sheet */
 .sheet { position: fixed; inset: 0; z-index: 10; background: var(--backdrop); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-body {
@@ -426,6 +500,13 @@ p.hosthint { margin-top: var(--space-3); font-style: italic; }
 .sheet-body > .row:first-child { flex-wrap: nowrap; border-bottom: 1px solid var(--rule); padding-bottom: var(--space-1); margin-bottom: var(--space-2); }
 .sheet-body .row h2 { flex: 1; margin: 8px 0; font-size: 1.8rem; color: var(--title); }
 .sheet-body section > .row { flex-wrap: nowrap; justify-content: space-between; min-height: 52px; border-bottom: 1px dotted var(--rule); }
+.sheet-body > section { margin-top: var(--space-2); }
+.sheet-body > button.big { margin: var(--space-2) 0; }
+.sheet-body .menu-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
+.sheet-body .menu-actions .button { margin: 0; }
+.sheet-body .menu-actions:empty { display: none; }
+.sheet-body p.small { margin: var(--space-1) 0; }
+.sheet-body section > form.row { margin: var(--space-2) 0; }
 /* Hosting (host migration): who hosts, who is backup, and the host's hand-over choices. */
 .sheet-body .hosting dl { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); margin: 0 0 var(--space-2); }
 .sheet-body .hosting dt { color: var(--muted); }

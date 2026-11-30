@@ -65,14 +65,20 @@
 }
 
 /* Hint / confirm bar under the sea. */
-/* Fixed height whether or not it has anything to say, so the board never resizes as play goes on.
-   Text gets two lines at most; buttons never wrap under it. */
+/* Layout stability: the hint bar floats over the bottom edge of the sea (a parchment strip) instead of
+   taking a row of its own, so it never resizes the board and there is no empty band when it is idle.
+   board.ts fits the island above it (it reads this element's height when it is position: absolute).
+   Fixed height; text gets two lines at most; buttons never wrap under it. */
 .isle-board .ib-hint {
-  display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; flex: none;
-  height: calc(var(--tap) + 8px); padding: 6px 4px 2px; font-size: var(--fs-small); line-height: 1.2;
-  overflow: hidden;
+  position: absolute; z-index: 2; left: 7px; right: 7px; bottom: 7px;
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap;
+  height: calc(var(--tap) + 8px); padding: 4px 6px; font-size: var(--fs-small); line-height: 1.2;
+  overflow: hidden; background: rgba(255, 250, 227, .94); color: var(--ink);
+  border-top: 1px solid var(--gold-deep); box-shadow: 0 -1px 0 rgba(15,79,126,.35);
 }
 .isle-board .ib-hint.ib-idle { visibility: hidden; }
+/* The table view never picks anything: the island gets the whole sea. */
+.isle[data-table] .isle-board .ib-hint { display: none; }
 .isle-board .ib-hint .ib-label {
   flex: 1; min-width: 0;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;

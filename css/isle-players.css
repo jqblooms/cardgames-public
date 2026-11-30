@@ -2,7 +2,7 @@
    Phone: one strip with a compact column per player. ≥ 900 px: a column of rows (side panel).
    Card backs, pieces and special icons (.ic, .pc, .sp-icon) are styled in isle-hand.css. */
 
-.isle-players { min-width: 0; }
+.isle-players { min-width: 0; font-size: 1rem; }
 .isle-players:empty { display: none; }
 .isle-players .ip-list {
   list-style: none; margin: 0; padding: 0;
@@ -38,20 +38,23 @@
 .isle-players .ip-row { container-type: inline-size; }
 @container (max-width: 96px) { .isle-players .ip-head .pc { display: none; } .isle-players .ip-head { gap: 2px; } }
 .isle-players .ip-name {
-  flex: 1; min-width: 0; font: 700 .98rem/1.15 var(--font-display); color: var(--surface-heading);
+  flex: 1; min-width: 0; font: 700 .98em/1.15 var(--font-display); color: var(--surface-heading);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .isle-players .ip-row.active .ip-name { color: var(--crimson); }
-.isle-players .ip-you { font: italic 400 .8rem var(--font-body); color: var(--surface-muted); }
-.isle-players .ip-vp { display: inline-flex; align-items: baseline; gap: 1px; flex: none; font-family: var(--font-display); font-variant-numeric: lining-nums; }
-.isle-players .ip-vp strong { font-size: 1.2rem; line-height: 1; color: var(--ink); }
-.isle-players .ip-vp small { font-size: .7rem; color: var(--surface-muted); }
+.isle-players .ip-you { font: italic 400 .8em var(--font-body); color: var(--surface-muted); }
+.isle-players .ip-vp { display: inline-flex; align-items: baseline; gap: 1px; flex: none; font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+/* 1 vs 2 digits must not change the width (and the name's ellipsis) */
+.isle-players .ip-vp strong { min-width: 1.1em; text-align: right; }
+.isle-players .ip-vp strong { font-size: 1.2em; line-height: 1; color: var(--ink); }
+.isle-players .ip-vp small { font-size: .7em; color: var(--surface-muted); }
 
 .isle-players .ip-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 4px; }
 .isle-players .ip-stat {
   display: inline-flex; align-items: center; gap: 3px; min-width: 0;
-  font: 600 .9rem/1.1 var(--font-body); font-variant-numeric: lining-nums; color: var(--ink);
+  font: 600 .9em/1.1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--ink);
 }
+.isle-players .ip-stat .n { min-width: 2ch; }
 .isle-players .ip-stat .ic { --w: 11px; --h: 16px; }
 .isle-players .ip-ico { display: inline-flex; width: 14px; height: 14px; flex: none; color: var(--ink-soft); }
 .isle-players .ip-ico svg { width: 100%; height: 100%; }
@@ -60,9 +63,22 @@
 .isle-players .ip-stat.hold .n { color: var(--gold-deep); font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
 .isle-players .ip-stat.over .n { color: var(--crimson); }
 
-.isle-players .ip-badges { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.isle-players .ip-badges {
+  /* Layout stability: always rendered, exactly one line tall, never wraps. A tag appearing (turn,
+     discard, Road/Army, +VP) must not make the row (or, on phones, the whole strip) taller. */
+  display: flex; flex-wrap: nowrap; gap: 2px 4px; align-items: center;
+  height: 1.15em; overflow: hidden; min-width: 0;
+}
+.isle-players .ip-badges > * { flex: none; }
+.isle-players .ip-discard .short { display: none; }
+/* narrow phone columns: shorter tags so they fit the one line */
+@container (max-width: 110px) {
+  .isle-players .ip-discard .long { display: none; }
+  .isle-players .ip-discard .short { display: inline; }
+}
 .isle-players .ip-turn, .isle-players .ip-discard, .isle-players .ip-vpc {
-  font: italic .78rem/1.25 var(--font-body); padding: 0 4px 1px; border-radius: 2px; white-space: nowrap;
+  font: italic .78em/1.25 var(--font-body); padding: 0 4px 1px; border-radius: 2px; white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .isle-players .ip-turn { background: var(--crimson); color: var(--on-crimson); }
 .isle-players .ip-discard { border: 1px solid var(--crimson); color: var(--crimson); background: var(--parchment-hi); }
@@ -72,25 +88,46 @@
   background: var(--gold); border: 1px solid var(--gold-deep); color: var(--ink);
 }
 .isle-players .ip-special .sp-icon { width: 15px; height: 15px; color: var(--ink); }
-.isle-players .ip-special .lbl { display: none; font: 700 .78rem/1.2 var(--font-display); }
+.isle-players .ip-special .lbl { display: none; font: 700 .78em/1.2 var(--font-display); }
 
 /* very narrow phones: drop the "(you)" aside */
 @media (max-width: 400px) { .isle-players .ip-you { display: none; } }
 
-/* ------------------------------------------------------------------ wide: side column */
+/* ------------------------------------------------------------------ wide: side column
+   (the same media queries as isle-layout.css: board + side column, then three columns) */
 @media (min-width: 900px) {
-  .isle-players .ip-list { grid-auto-flow: row; grid-auto-columns: auto; gap: 6px; }
+  /* two rows of two under the hand */
+  .isle-players .ip-list { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 6px; }
   .isle-players .ip-row { padding: 8px 10px 7px 12px; gap: 4px; }
   .isle-players .ip-row::before { left: 0; right: auto; top: 4px; bottom: 4px; width: 4px; height: auto; border-radius: 0 2px 2px 0; }
   .isle-players .ip-head .pc { width: 20px; height: 20px; }
-  .isle-players .ip-name { font-size: 1.2rem; }
-  .isle-players .ip-vp strong { font-size: 1.5rem; }
-  .isle-players .ip-vp small { font-size: .8rem; }
+  .isle-players .ip-name { font-size: 1.2em; }
+  .isle-players .ip-vp strong { font-size: 1.5em; }
+  .isle-players .ip-vp small { font-size: .8em; }
   .isle-players .ip-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .isle-players .ip-stat { font-size: 1rem; }
+  .isle-players .ip-stat { font-size: 1em; }
   .isle-players .ip-stat .ic { --w: 13px; --h: 19px; }
   .isle-players .ip-ico { width: 16px; height: 16px; }
   .isle-players .ip-special { padding: 1px 6px 1px 3px; }
   .isle-players .ip-special .lbl { display: inline; }
   .isle-players .ip-special .sp-icon { width: 18px; height: 18px; }
+  .isle-players .ip-badges { height: 1.4em; }
+}
+@media (min-width: 1300px) and (min-aspect-ratio: 17/10) {
+  /* a column of its own: one row per player */
+  .isle-players .ip-list { grid-template-columns: minmax(0, 1fr); }
+  /* table view, read from across the room */
+  .isle[data-table] .isle-players { font-size: 1.3rem; }
+  .isle[data-table] .isle-players .ip-list { gap: 10px; }
+  .isle[data-table] .isle-players .ip-stats { grid-template-columns: repeat(4, minmax(0, 4.5em)); }
+  .isle[data-table] .isle-players .ip-stat .ic { --w: 16px; --h: 23px; }
+  .isle[data-table] .isle-players .ip-ico, .isle[data-table] .isle-players .ip-head .pc { width: 22px; height: 22px; }
+}
+
+/* ------------------------------------------------------------------ phone landscape: a narrow column of cards
+   (same media query as isle-layout.css); a little smaller so four rows fit the screen's height */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 560px) and (max-width: 899px) {
+  .isle-players { font-size: .9rem; }
+  .isle-players .ip-list { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .isle-players .ip-row { padding: 3px 4px 2px 5px; gap: 1px; }
 }
