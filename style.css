@@ -383,6 +383,15 @@ form.codeform button { font-size: 1.4rem; padding-left: 24px; padding-right: 24p
 button.listitem.primary-offer { border-color: var(--crimson); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(173, 30, 38, .55), 0 2px 0 rgba(43, 30, 18, .22); }
 button.listitem.primary-offer strong { font-size: 1.55rem; }
 
+/* Hosting from the website: home page entry, host console, the host's hint in the lobby */
+.hostentry > a.button { display: flex; justify-content: center; margin-top: var(--space-2); }
+.webhost .listitem.split button.plain:disabled { cursor: default; opacity: 1; }
+.webhost .listitem.split .muted { font-variant-numeric: lining-nums; }
+ul.tiplist { margin: 0; padding-left: 1.2em; }
+ul.tiplist li { margin: var(--space-1) 0; }
+ul.tiplist li::marker { color: var(--gold-deep); }
+p.hosthint { margin-top: var(--space-3); font-style: italic; }
+
 /* ------------------------------------------------------------------ menu sheet */
 .sheet { position: fixed; inset: 0; z-index: 10; background: var(--backdrop); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-body {
