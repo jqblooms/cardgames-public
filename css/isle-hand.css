@@ -104,6 +104,8 @@
 .isle-hand .ih-prompt {
   flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-weight: 700;
   font-size: 1.05rem; line-height: 1.1; color: var(--surface-heading);
+  /* Always two lines tall (clamped), so the hand doesn't grow or shrink with the message. */
+  height: 2.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .isle-hand .ih-prompt.you { color: var(--crimson); }
 .isle-hand .ih-primary { display: inline-flex; gap: 6px; flex: none; }

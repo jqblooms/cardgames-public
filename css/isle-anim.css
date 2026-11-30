@@ -1,0 +1,26 @@
+/* isle animation overlay (anim.ts). Tokens: client/DESIGN.md (CSS custom properties in style.css).
+   A fixed layer above the board and the pinned hand (below sheets and toasts) that never takes
+   input. Things in it move with transform/opacity only (Web Animations API in anim.ts). */
+.isle .isle-anim {
+  position: fixed; inset: 0; z-index: 8;
+  pointer-events: none; overflow: hidden; contain: strict;
+}
+.isle .isle-anim * { pointer-events: none; }
+.isle .ia-fly {
+  position: absolute; left: 0; top: 0; will-change: transform, opacity;
+  transform-origin: 50% 50%; opacity: 0;
+}
+/* A carried card: the .ic face/back from hand-art.ts with a hard printed edge (no soft shadow). */
+.isle .ia-card .ic { box-shadow: 0 2px 0 rgba(43,30,18,.35); }
+.isle .ia-card .ic.ic-res:not(.art) { box-shadow: inset 0 0 0 3px rgba(255,251,234,.55), 0 2px 0 rgba(43,30,18,.35); }
+.isle .ia-piece { overflow: visible; }
+.isle .ia-piece .ib-num {
+  font-family: var(--font-display); font-weight: 700; text-anchor: middle;
+  font-variant-numeric: lining-nums; letter-spacing: 0;
+}
+.isle .ia-glow { fill: rgba(246, 220, 122, .28); stroke: var(--gold-pale); stroke-width: .035; stroke-linejoin: round; }
+.isle .ia-badge {
+  display: flex; padding: 4px; background: var(--gold-pale); border: 1px solid var(--gold-deep); border-radius: var(--radius);
+  box-shadow: 0 2px 0 rgba(43,30,18,.35);
+}
+.isle .ia-badge .sp-icon { width: 26px; height: 26px; }

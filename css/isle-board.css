@@ -65,12 +65,20 @@
 }
 
 /* Hint / confirm bar under the sea. */
+/* Fixed height whether or not it has anything to say, so the board never resizes as play goes on.
+   Text gets two lines at most; buttons never wrap under it. */
 .isle-board .ib-hint {
-  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
-  min-height: 0; padding: 6px 4px 0; font-size: var(--fs-small); line-height: 1.25;
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; flex: none;
+  height: calc(var(--tap) + 8px); padding: 6px 4px 2px; font-size: var(--fs-small); line-height: 1.2;
+  overflow: hidden;
 }
-.isle-board .ib-hint .ib-label { flex: 1; min-width: 8em; }
-.isle-board .ib-hint.ib-act .ib-label { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--crimson); }
+.isle-board .ib-hint.ib-idle { visibility: hidden; }
+.isle-board .ib-hint .ib-label {
+  flex: 1; min-width: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.isle-board .ib-hint.ib-act .ib-label { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--crimson); }
+.isle-board .ib-hint .ib-btns button { white-space: nowrap; }
 .isle-board .ib-hint .ib-wait { font-style: italic; color: var(--surface-muted); }
 .isle-board .ib-hint .ib-btns { display: flex; gap: var(--space-2); margin-left: auto; }
 .isle-board .ib-hint button { min-height: var(--tap); }
