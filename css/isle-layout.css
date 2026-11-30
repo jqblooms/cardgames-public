@@ -59,20 +59,23 @@
 /* ---------------------------------------------------------------- wide / table view */
 @media (min-width: 900px) {
   /* The board column is exactly as wide as the island at full screen height (capped so the side
-     columns keep 520px between them); the side columns share whatever is left. */
+     columns keep 560px between them); the hand/trade column gets the larger share so the hand's cards
+     and text stay readable (it was ~280 px at 1280 px wide). */
   .isle {
     --ib-h: max(460px, calc(100dvh - 6.5rem));
     gap: var(--space-4);
-    grid-template-columns: minmax(200px, 1fr) min(calc(var(--ib-h) * var(--ib-aspect, 1) + 14px), calc(100vw - 2 * var(--gutter) - 2 * var(--space-4) - 520px)) minmax(260px, 1.2fr);
+    grid-template-columns: minmax(190px, .75fr) min(calc(var(--ib-h) * var(--ib-aspect, 1) + 14px), calc(100vw - 2 * var(--gutter) - 2 * var(--space-4) - 560px)) minmax(340px, 1.3fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: "players board hand" "players board trade";
     align-items: start;
   }
   .isle > .isle-board, .isle[data-table] > .isle-board {
     margin: 0;
-    height: min(var(--ib-h), calc((100vw - 2 * var(--gutter) - 2 * var(--space-4) - 520px) / var(--ib-aspect, 1) + 14px));
+    height: min(var(--ib-h), calc((100vw - 2 * var(--gutter) - 2 * var(--space-4) - 560px) / var(--ib-aspect, 1) + 14px));
     position: sticky; top: 4rem;
   }
+  /* The players list stays in view while the trade column scrolls the page. */
+  .isle > .isle-players { position: sticky; top: 4rem; }
   /* Your hand stays in view at the top of its column while you scroll the trade panel. */
   .isle > .isle-hand { position: sticky; top: 4rem; z-index: 3; margin: 0; padding: 0; border: 0; box-shadow: none; background: var(--bg); }
   .isle[data-table] {

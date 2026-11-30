@@ -73,6 +73,9 @@
 .isle .ih-die.red i.pip { background: var(--gold-pale); }
 .isle .ih-die.art { background: none; border: 0; padding: 0; box-shadow: none; display: inline-block; }
 .isle .ih-die.art img { width: 100%; height: 100%; display: block; }
+/* Both art dice are the same picture: tint the second one crimson (like the drawn pair). */
+.isle .ih-die.art.red { background: var(--crimson); border-radius: 6px; overflow: hidden; }
+.isle .ih-die.art.red img { mix-blend-mode: multiply; }
 @media (prefers-reduced-motion: no-preference) {
   .isle .ih-dice.tumble .ih-die { animation: ih-tumble .55s cubic-bezier(.2,.7,.3,1); }
   .isle .ih-dice.tumble .ih-die.red { animation-delay: .06s; }
@@ -238,7 +241,8 @@
 @container ihand (max-width: 419px) {
   /* the label needs the whole tile */
   .isle-hand .ih-build .pc, .isle-hand .ih-build .ih-devicon, .isle-hand .ih-left { display: none; }
-  .isle-hand .ih-build { font-size: .86rem; letter-spacing: 0; }
+  /* shrink with the column so "Settlement" never clips (e.g. the ~340 px desktop side column) */
+  .isle-hand .ih-build { font-size: min(.86rem, 3.9cqi); letter-spacing: 0; }
 }
 @container ihand (max-width: 329px) {
   /* narrow side column: prompt on its own line, builds in two rows */

@@ -34,6 +34,9 @@
 
 .isle-players .ip-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .isle-players .ip-head .pc { width: 15px; height: 15px; }
+/* Four players on a phone: every pixel goes to the name (the colour strip on top still says whose row). */
+.isle-players .ip-row { container-type: inline-size; }
+@container (max-width: 96px) { .isle-players .ip-head .pc { display: none; } .isle-players .ip-head { gap: 2px; } }
 .isle-players .ip-name {
   flex: 1; min-width: 0; font: 700 .98rem/1.15 var(--font-display); color: var(--surface-heading);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
