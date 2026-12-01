@@ -13,13 +13,14 @@
   box-shadow: inset 0 1px 0 var(--frame-rule), 0 -2px 0 rgba(0, 0, 0, .15);
   padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
 }
-.fz-sheet h3 { margin: 4px 0 2px; font-size: 1.4rem; color: var(--crimson); }
+.fz-sheet h3 { margin: 4px 0 2px; font-size: 1.4rem; color: var(--crimson); overflow-wrap: anywhere; }
 .fz-sheet-sub { margin: 0 0 6px; font-style: italic; color: var(--surface-muted); }
 .fz-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; }
 .fz-sheet-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 8px; }
 .fz-sheet-actions .primary { flex: 1; max-width: 320px; }
 
-.fz-sheet .fc-l { --lh: 168px; --lw: 120px; }
+/* three large cards always fit in one row (See the Future) */
+.fz-sheet .fc-l { --lw: min(120px, calc((100vw - 84px) / 3)); --lh: calc(var(--lw) * 7 / 5); }
 .fz-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .fz-pick {
   display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; min-width: 0; min-height: 0;
@@ -99,3 +100,4 @@ ul.fz-help-cards p { margin: 0; }
 .fa-poof strong { font: 700 2.4rem/1 var(--font-display); margin-top: 18px; }
 .fa-poof small { font: 700 1.05rem/1.1 var(--font-display); color: var(--ink); max-width: 150px; }
 .fa-poof.saved strong { color: var(--pasture); }
+.fz-info .fc-l { --lw: 110px; --lh: 154px; }

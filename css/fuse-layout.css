@@ -54,26 +54,46 @@
 /* seats: the other players, in the order they play after you */
 .fz-seats { display: flex; gap: 5px; justify-content: center; }
 .fz-seat {
-  flex: 1 1 0; min-width: 0; max-width: 190px; height: 62px;
-  display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 7px;
+  flex: 1 1 0; min-width: 0; max-width: 190px;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; padding: 4px 6px;
+  container-type: inline-size;
   background: var(--parchment-lo); color: var(--ink);
   border: 1px solid var(--gold-deep); border-radius: var(--radius);
   box-shadow: inset 0 0 0 2px var(--parchment-lo), inset 0 0 0 3px rgba(148, 105, 12, .5);
   transition: opacity .9s ease, filter .9s ease;
 }
 .fz-seat.active { border-color: var(--crimson); box-shadow: inset 0 0 0 2px var(--parchment-lo), inset 0 0 0 4px var(--crimson); }
-.fz-seat.active .fz-seat-name { background: var(--crimson); color: var(--on-crimson); margin: 0 -3px; padding: 1px 3px 2px; border-radius: 2px; }
-.fz-seat.winner .fz-seat-name { background: var(--gold); color: var(--ink); margin: 0 -3px; padding: 1px 3px 2px; border-radius: 2px; }
+/* name band: fixed height; the name truncates, "×2" (turns owed) keeps its place at the end */
+.fz-seat-band {
+  flex: none; display: flex; align-items: center; gap: 3px; min-width: 0; height: 1.3em;
+  margin: 0 -3px; padding: 0 3px; border-radius: 2px;
+  font: 700 1.05rem/1.3 var(--font-display); color: var(--crimson);
+}
+.fz-seat.active .fz-seat-band { background: var(--crimson); color: var(--on-crimson); }
+.fz-seat.winner .fz-seat-band { background: var(--gold); color: var(--ink); }
 .fz-seat.out { opacity: .42; filter: grayscale(1); }
 .fz-seat.out .fz-seat-name { text-decoration: line-through; text-decoration-thickness: 1px; }
-.fz-seat-name {
-  font: 700 1.05rem/1.1 var(--font-display); color: var(--crimson);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.fz-seat-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fz-seat-name { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-seat-turns { flex: none; margin-left: auto; font-size: .9em; font-variant-numeric: lining-nums tabular-nums; }
+.fz-seat-row { flex: none; height: 31px; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
 .fz-seat-cards { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-.fz-seat-cards b { font: 700 1.05rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; min-width: 1.2em; }
-.fz-tagslot { flex: 1; min-width: 0; display: flex; justify-content: flex-end; }
+.fz-seat-cards b { font: 700 1.05rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+.fz-tag.giving { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 2px 4px 3px; }
+.fz-gift { flex: none; display: inline-flex; }
+.fz-gift svg { display: block; }
+.fz-giving-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* narrow seats (4-5 players on a phone): smaller card icon, the "Giving" tag becomes its icon */
+@container (max-width: 96px) {
+  .fz-giving-text { display: none; }
+  .fz-tag.giving { padding: 2px 3px; }
+}
+@container (max-width: 72px) {
+  .fz-seat-cards { gap: 2px; }
+  .fz-seat-cards .fc-xs { width: 16px; height: 23px; }
+  /* no room for the card icon and the gift: keep the count and the gift */
+  .fz-seat-row:has(.fz-tag.giving) .fz-seat-cards .fc-xs { display: none; }
+}
+.fz-tagslot { flex: 1 0 auto; min-width: 0; display: flex; justify-content: flex-end; }
 .fz-tag {
   font: 700 .82rem/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 3px 5px 4px; border-radius: var(--radius);
@@ -84,12 +104,18 @@
 .fz-tag.win { background: var(--gold); }
 
 /* centre: piles, then the private "you know" strip */
-.fz-centre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; padding-bottom: 96px; }
+/* The centre keeps a fixed zone at its bottom (--reserve) for the reaction banner (phones) and the
+   "you know" strip, which sit there one at a time; the piles get the rest. */
+.fz-centre {
+  --reserve: 106px;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  min-height: 0; padding-bottom: var(--reserve);
+}
 /* piles fill the centre's free height (less labels, counts and the reserved "you know" strip), and
    both fit side by side; the size only changes with the window, never with the game */
 .fz-centre { container-type: size; }
 .fz-piles {
-  --lh: max(84px, min(330px, calc(100cqh - 124px), calc((100cqw - 70px) * 7 / 10)));
+  --lh: max(56px, min(330px, calc(100cqh - 56px), calc((100cqw - 70px) * 7 / 10)));
   --lw: calc(var(--lh) * 5 / 7);
 }
 .fz-piles { display: flex; justify-content: center; align-items: flex-start; gap: clamp(18px, 8vw, 56px); }
@@ -117,10 +143,13 @@
 }
 
 .fz-know {
+  position: absolute; left: 0; right: 0; bottom: calc((var(--reserve) - 48px) / 2); width: max-content; max-width: 100%; margin: 0 auto;
   display: flex; align-items: center; gap: 8px; height: 48px; padding: 4px 10px;
   background: var(--parchment-lo); color: var(--ink); border: 1px dashed var(--sea-ink); border-radius: var(--radius);
 }
 .fz-know[hidden] { display: flex; visibility: hidden; }
+/* on phones the reaction banner takes the reserved zone while it shows */
+.fz-table:has(.fz-react:not([hidden])) .fz-know { visibility: hidden; }
 .fz-know-label { font: 700 .95rem/1 var(--font-display); color: var(--sea-ink); }
 .fz-know-card { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
 .fz-know-card small { font-size: .72rem; line-height: 1; font-style: italic; }
@@ -144,7 +173,7 @@
 }
 .fz-react-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .fz-react-what {
-  margin: 0; font: 700 1.12rem/1.15 var(--font-display); color: var(--crimson);
+  margin: 0; font: 700 1.12rem/1.15 var(--font-display); color: var(--crimson); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.3em;
 }
 .fz-react-nopes { margin: 0; font-style: italic; font-size: .95rem; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -172,7 +201,7 @@ button.fz-nope:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px 
 /* ---------------------------------------------------------------- status line (fixed: two lines) */
 .fz-status { height: 2.9em; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
 .fz-prompt {
-  margin: 0; text-align: center; font-style: italic; line-height: 1.2; color: var(--muted);
+  margin: 0; padding: 0 4px; text-align: center; overflow-wrap: anywhere; max-width: 100%; font-style: italic; line-height: 1.2; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .fz-prompt.you { font: 700 1.18rem/1.15 var(--font-display); color: var(--title); }
@@ -189,17 +218,15 @@ button.fz-nope:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px 
 }
 .fz-hand.my-turn { border-color: var(--crimson); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--crimson); }
 .fz-mebar { display: flex; align-items: center; gap: 8px; height: var(--tap); }
-.fz-me-name { font: 700 1.15rem/1 var(--font-display); color: var(--crimson); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
-.fz-me-name small { font: italic 400 .9rem var(--font-body); color: var(--surface-muted); }
-.fz-me-count { font-style: italic; color: var(--surface-muted); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.fz-mebar .fz-tagslot { flex: 1; }
+.fz-me-name { font: 700 1.15rem/1.3 var(--font-display); color: var(--crimson); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.fz-me-count { flex: none; font-style: italic; color: var(--surface-muted); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .fz-help { flex: none; width: var(--tap); min-width: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--sea-ink); }
 .fz-help svg { display: block; }
 
 /* the fan: cards overlap just enough to fit; a slight arc */
 .fz-fan {
   position: relative; display: flex; justify-content: center; align-items: flex-end;
-  height: calc(var(--ch) + 24px); padding: 0 14px 2px;
+  height: calc(var(--ch) + 24px); padding: 0 14px 5px;
 }
 .fz-card {
   --off: calc(var(--i) - (var(--n) - 1) / 2);
@@ -212,7 +239,7 @@ button.fz-nope:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px 
 }
 .fz-card + .fz-card { margin-left: min(5px, calc((100% - var(--n) * var(--cw)) / max(1, var(--n) - 1))); }
 .fz-card > .fc { width: 100%; height: 100%; }
-.fz-card.sel { transform: var(--tilt) translateY(-18px); }
+.fz-card.sel { transform: var(--tilt) translateY(-16px); }
 .fz-card.sel > .fc { outline: 3px solid var(--crimson); outline-offset: 1px; }
 .fz-card:active { transform: var(--tilt) translateY(1px); }
 @media (hover: hover) {
@@ -221,12 +248,17 @@ button.fz-nope:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px 
 .fz-empty-hand { align-self: center; margin: auto; font-style: italic; color: var(--surface-muted); }
 .fz-hand.out .fz-fan { opacity: .55; filter: grayscale(.7); }
 
-.fz-actions { display: flex; gap: 8px; height: 50px; align-items: center; justify-content: center; }
-.fz-actions button { min-height: 46px; }
-.fz-actions .fz-play, .fz-actions .fz-draw { flex: 1; max-width: 360px; font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fz-actions .fz-draw small { font: italic 400 .9rem var(--font-body); }
-.fz-actions .fz-clear { flex: none; }
-.fz-hint { margin: 0; font-style: italic; color: var(--surface-muted); font-size: .95rem; }
+.fz-actions {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; height: 56px;
+  width: 100%; max-width: 640px; margin: 0 auto; padding-top: 2px;
+}
+.fz-actions button {
+  min-width: 0; min-height: 0; height: 52px; padding: 3px 8px 4px;
+  flex-direction: column; gap: 0; line-height: 1.1;
+}
+.fz-btn-label, .fz-why { display: block; flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-btn-label { font-size: 1.15rem; line-height: 1.2; }
+.fz-why { font: italic 400 .85rem/1.15 var(--font-body); min-height: 1.15em; }
 
 /* turn nudge (help.ts sets [data-nudge] for ~2 s) */
 @media (prefers-reduced-motion: no-preference) {
@@ -240,17 +272,22 @@ button.fz-nope:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px 
 /* ---------------------------------------------------------------- short phones */
 @media (max-height: 700px) {
   .fuse { --cw: 58px; --ch: 81px; --lh: 104px; }
-  .fz-centre { padding-bottom: 80px; }
-  .fz-seat { height: 54px; }
+  .fz-centre { --reserve: 98px; }
+  button.fz-nope { min-height: 76px; }
+  .fz-seat { padding: 3px 6px; gap: 2px; }
+  .fz-seat-row { height: 24px; }
+  .fz-seat-row .fc-xs { width: 17px; height: 24px; }
 }
 
 /* ---------------------------------------------------------------- wide screens */
 @media (min-width: 760px) {
   .fuse { --ch: clamp(106px, 18vh, 170px); --cw: calc(var(--ch) * 5 / 7); gap: 6px; }
   .fz-seats { gap: 10px; }
-  .fz-seat { height: 70px; padding: 6px 10px; }
-  .fz-seat-name { font-size: 1.2rem; }
-  .fz-centre { justify-content: center; padding-bottom: 0; }
+  .fz-seat { padding: 6px 10px; }
+  .fz-seat-band { font-size: 1.2rem; }
+  .fz-centre { --reserve: 64px; }
+  .fz-table:has(.fz-react:not([hidden])) .fz-know { visibility: visible; right: min(470px, 45%); }
+  .fz-know[hidden] { visibility: hidden !important; }
   /* the banner sits at the right of the table instead of over the piles */
   .fz-react { left: auto; width: min(460px, 44%); top: 50%; bottom: auto; transform: translateY(-30%); }
   .fz-table:has(.fz-react:not([hidden])) .fz-centre { padding-right: min(470px, 45%); }
@@ -259,11 +296,13 @@ button.fz-nope:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px 
 
 /* ---------------------------------------------------------------- table view (TV / laptop, no hand) */
 .fuse[data-table] { --lh: clamp(160px, 34vh, 300px); max-width: 1700px; }
-.fuse[data-table] .fz-seat { height: 84px; max-width: 240px; }
-.fuse[data-table] .fz-seat-name { font-size: 1.4rem; }
+.fuse[data-table] .fz-seat { max-width: 240px; padding: 8px 10px; }
+.fuse[data-table] .fz-seat-band { font-size: 1.4rem; }
 .fuse[data-table] .fz-status { height: 3.4em; }
 .fuse[data-table] .fz-prompt { font: 700 1.5rem/1.15 var(--font-display); color: var(--title); font-style: normal; }
 .fuse[data-table] .fz-know { display: none; }
+@media (max-width: 759px) { .fuse[data-table] .fz-prompt { font-size: 1.2rem; } }
+@media (min-width: 760px) { .fuse[data-table] .fz-centre { --reserve: 0px; } }
 @media (min-width: 760px) {
   .fuse[data-table] .fz-react { width: min(720px, 50%); padding: 14px; }
   .fuse[data-table] .fz-table:has(.fz-react:not([hidden])) .fz-centre { padding-right: min(730px, 51%); }
