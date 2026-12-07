@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cast Ahead receiver</title>
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<script src="mp4box.all.min.js"></script>
+<script src="ahead.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Roboto, sans-serif; color: #fff; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #idle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 42px; opacity: .8; }
+  #hud { position: absolute; left: 64px; right: 64px; bottom: 48px; font-size: 26px; text-shadow: 0 2px 6px #000;
+         transition: opacity .6s; opacity: 0; }
+  #hud.show { opacity: 1; }
+  #title { font-size: 34px; font-weight: 500; margin-bottom: 10px; }
+  #bar { position: relative; height: 8px; background: rgba(255,255,255,.25); border-radius: 4px; margin: 14px 0 10px; overflow: hidden; }
+  #buf { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,.5); }
+  #played { position: absolute; top: 0; bottom: 0; left: 0; background: #4b8ef0; }
+</style>
+</head>
+<body>
+<video id="v"></video>
+<div id="idle">Cast Ahead is ready</div>
+<div id="hud">
+  <div id="title"></div>
+  <div id="bar"><div id="buf"></div><div id="played"></div></div>
+  <div id="line"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var NS = 'urn:x-cast:dev.castahead';
+  var video = document.getElementById('v');
+  var hud = document.getElementById('hud');
+  var ctx = cast.framework.CastReceiverContext.getInstance();
+  var pm = ctx.getPlayerManager();
+  pm.setMediaElement(video);
+
+  var ahead = null;          // AheadPlayer for the current video, or null in standard mode
+  var reason = '';
+  var lastActivity = Date.now();
+
+  function log(s) { console.log('[castahead] ' + s); }
+
+  pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, function (req) {
+    if (ahead) { ahead.destroy(); ahead = null; }
+    var media = req.media || {};
+    var url = media.contentUrl || media.contentId;
+    var data = req.customData || media.customData || {};
+    var type = (media.contentType || '').toLowerCase();
+    document.getElementById('title').textContent = (media.metadata && media.metadata.title) || '';
+    document.getElementById('idle').style.display = 'none';
+    reason = '';
+    if (!data.castAhead) { reason = 'not sent by Cast Ahead'; return req; }
+    if (!/mp4|quicktime|m4v|3gpp/.test(type) && !/\.(mp4|m4v|mov|3gp)$/i.test(url)) {
+      reason = (type || 'this format') + ' is played directly';
+      return req;
+    }
+    var p = new AheadPlayer(url, { size: data.size, log: log });
+    return p.probe().then(function () {
+      ahead = p;
+      media.contentUrl = p.attach(video);
+      media.contentType = 'video/mp4';
+      return req;
+    }, function (e) {
+      p.destroy();
+      reason = e.message;
+      log('standard mode: ' + reason);
+      return req;   // let the TV play the URL itself
+    });
+  });
+
+  // Report to the phone and update the on-screen bar.
+  function nativeAhead() {
+    var b = video.buffered, t = video.currentTime;
+    for (var i = 0; i < b.length; i++) if (b.start(i) <= t + 0.3 && t < b.end(i)) return b.end(i) - t;
+    return 0;
+  }
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  setInterval(function () {
+    if (!video.src) return;
+    var st = ahead ? ahead.status() : { mode: 'standard', reason: reason || 'unknown', ahead: nativeAhead() };
+    try { ctx.sendCustomMessage(NS, undefined, st); } catch (e) { /* no senders */ }
+    var d = video.duration;
+    if (d > 0 && isFinite(d)) {
+      document.getElementById('played').style.width = (100 * video.currentTime / d) + '%';
+      var bufEl = document.getElementById('buf');
+      bufEl.style.left = (100 * video.currentTime / d) + '%';
+      bufEl.style.width = (100 * Math.min(st.ahead, d - video.currentTime) / d) + '%';
+    }
+    var line = fmt(video.currentTime) + (d > 0 && isFinite(d) ? ' / ' + fmt(d) : '') +
+      '   ·   buffered ahead ' + fmt(st.ahead);
+    if (st.mode === 'ahead') {
+      if (st.done) line += ' (whole video)';
+      else if (st.full) line += ' (TV memory full)';
+    } else {
+      line += '   ·   standard mode';
+    }
+    document.getElementById('line').textContent = line;
+    var show = video.paused || video.readyState < 3 || Date.now() - lastActivity < 5000;
+    hud.classList.toggle('show', show);
+  }, 1000);
+  ['seeking', 'pause', 'play', 'loadstart'].forEach(function (ev) {
+    video.addEventListener(ev, function () { lastActivity = Date.now(); });
+  });
+
+  var options = new cast.framework.CastReceiverOptions();
+  options.customNamespaces = {};
+  options.customNamespaces[NS] = cast.framework.system.MessageType.JSON;
+  options.disableIdleTimeout = false;
+  options.maxInactivity = 3600;
+  options.skipShakaLoad = true;
+  options.skipMplLoad = true;
+  ctx.start(options);
+})();
+</script>
+</body>
+</html>
