@@ -25,7 +25,8 @@
     this.url = url;
     this.size = opts.size > 0 ? opts.size : 0;
     this.log = opts.log || function () {};
-    this.decrypt = opts.decrypt || null;               // (ArrayBuffer, fileOffset) => Promise<ArrayBuffer>
+    this.decrypt = opts.decrypt || null;
+    this.knownDuration = opts.duration > 0 ? opts.duration : 0;  // seconds, from the phone               // (ArrayBuffer, fileOffset) => Promise<ArrayBuffer>
     this.maxBufferBytes = opts.maxBufferBytes || 0;   // testing only: fake a small TV limit
     this.pos = 0;
     this.gen = 0;
@@ -45,6 +46,15 @@
     var self = this;
     return fetch(this.url, { headers: { Range: 'bytes=' + start + '-' + end }, signal: signal, cache: 'no-store' })
       .then(function (r) {
+        // 416: past the end (a file still being converted has just finished). 503: not converted yet.
+        if (r.status === 416) {
+          var t416 = parseInt(((r.headers.get('Content-Range') || '').split('/')[1]), 10);
+          if (t416 >= 0) self.size = t416; else if (!self.size) self.size = start;
+          var eof = new ArrayBuffer(0);
+          eof.eof = true;
+          return eof;
+        }
+        if (r.status === 503) { var busy = new Error('phone still converting'); busy.notReady = true; throw busy; }
         if (!r.ok) throw new Error('HTTP ' + r.status);
         var cr = r.headers.get('Content-Range');
         if (cr && !self.size) {
@@ -55,9 +65,11 @@
         return r.arrayBuffer();
       })
       .then(function (ab) {
+        if (ab.eof) return ab;
         return self.decrypt ? self.decrypt(ab, start) : ab;
       })
       .then(function (ab) {
+        if (ab.eof) return ab;
         if (want > start) ab = ab.slice(want - start);
         ab.fileStart = want;
         return ab;
@@ -76,15 +88,20 @@
     file.onError = function (e) { error = e; };
     var pos = 0;
     var steps = 0;
+    var waits = 0;
 
     function step() {
       if (info) return finish();
       if (error) throw new Error('not a readable MP4: ' + error);
       if (++steps > 40 || (self.size && pos >= self.size)) throw new Error('no MP4 index found');
       return self.fetchRange(pos, PROBE_CHUNK).then(function (ab) {
+        if (ab.eof) throw new Error('no MP4 index found');
         var next = file.appendBuffer(ab);
         pos = next > pos ? next : pos + ab.byteLength;
         return step();
+      }, function (e) {
+        if (e.notReady && ++waits < 60) { steps--; return new Promise(function (r) { setTimeout(r, 1000); }).then(step); }
+        throw e;
       });
     }
 
@@ -95,12 +112,17 @@
       var picked = [v].concat(a ? [a] : []);
       self.duration = info.duration / info.timescale;
       if (!(self.duration > 0) && v.duration) self.duration = v.duration / v.timescale;
+      if (!(self.duration > 0) && self.knownDuration) self.duration = self.knownDuration;
       self.tracks = picked.map(function (t) {
         var kind = t === v ? 'video' : 'audio';
         var mime = kind + '/mp4; codecs="' + t.codec + '"';
-        if (!MediaSource.isTypeSupported(mime)) throw new Error('TV can\'t decode ' + t.codec + ' via MSE');
+        if (!MediaSource.isTypeSupported(mime)) {
+          var unsupported = new Error('TV can\'t decode ' + t.codec);
+          unsupported.code = 'codec';
+          throw unsupported;
+        }
         var secs = t.duration && t.timescale ? t.duration / t.timescale : self.duration;
-        var perSec = secs > 0 ? t.nb_samples / secs : 30;
+        var perSec = secs > 0 && t.nb_samples > 0 ? t.nb_samples / secs : (kind === 'video' ? 30 : 47);
         return {
           id: t.id, kind: kind, mime: mime,
           nbSamples: Math.max(10, Math.round(perSec * SEGMENT_SECONDS)),
@@ -266,12 +288,14 @@
       return self.fetchRange(start, CHUNK, self.abort && self.abort.signal).then(function (ab) {
         failures = 0;
         if (self.destroyed || gen !== self.gen) return next();
+        if (ab.eof) return next();   // size is now known: the top of the loop finishes up
         var n = self.file.appendBuffer(ab);
         if (gen === self.gen) self.pos = n > start ? n : start + ab.byteLength;
         return next();
       }, function (e) {
         if (self.destroyed) return;
         if (gen !== self.gen) return next();
+        if (e.notReady) return self.wait(1000).then(next);   // playback caught up with conversion
         failures++;
         self.log('download error (' + e.message + '), retrying');
         return self.wait(Math.min(10000, 500 * failures)).then(next);
@@ -290,13 +314,17 @@
   };
 
   AheadPlayer.prototype.bufferedBytesEstimate = function () {
-    if (!this.video || !(this.duration > 0) || !this.size) return 0;
     var t = this.tracks[0];
-    if (!t || !t.sb) return 0;
+    if (!this.video || !t || !t.sb) return 0;
     var secs = 0;
     var b = t.sb.buffered;
     for (var i = 0; i < b.length; i++) secs += b.end(i) - b.start(i);
-    return secs * this.size / this.duration;
+    if (!secs) return 0;
+    // Bytes per second of video: from the file size, or (size unknown while converting) from what
+    // has been downloaded so far.
+    var rate = this.size && this.duration > 0 ? this.size / this.duration
+      : (b.length ? this.pos / b.end(b.length - 1) : 0);
+    return secs * rate;
   };
 
   /** For the on-screen line and the phone: how far ahead is buffered right now. */

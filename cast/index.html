@@ -44,9 +44,9 @@
 
   function log(s) { console.log('[castahead] ' + s); }
 
-  function fail(message) {
+  function fail(message, code) {
     log('refused: ' + message);
-    try { ctx.sendCustomMessage(NS, undefined, { type: 'error', message: message }); } catch (e) { /* ignore */ }
+    try { ctx.sendCustomMessage(NS, undefined, { type: 'error', message: message, code: code || '' }); } catch (e) { /* ignore */ }
     var err = new cast.framework.messages.ErrorData(cast.framework.messages.ErrorType.LOAD_FAILED);
     var reasons = cast.framework.messages.ErrorReason;
     if (reasons && reasons.NOT_SUPPORTED) err.reason = reasons.NOT_SUPPORTED;
@@ -72,7 +72,7 @@
               document.getElementById('title').textContent = t;
             }, function () { /* title is optional */ })
           : Promise.resolve();
-        var p = new AheadPlayer(url, { size: data.size, log: log, decrypt: CastAheadCrypto.decryptor(keys, data.enc.nonce) });
+        var p = new AheadPlayer(url, { size: data.size, duration: data.duration, log: log, decrypt: CastAheadCrypto.decryptor(keys, data.enc.nonce) });
         return titled.then(function () { return p.probe(); }).then(function () {
           ahead = p;
           media.contentUrl = p.attach(video);
@@ -80,7 +80,7 @@
           return req;
         }, function (e) {
           p.destroy();
-          return fail('Can\'t play this encrypted: ' + e.message);
+          return fail('Can\'t play this encrypted: ' + e.message, e.code);
         });
       }, function (e) {
         return fail('Key exchange failed: ' + e.message);
