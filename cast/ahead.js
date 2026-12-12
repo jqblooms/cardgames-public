@@ -25,6 +25,7 @@
     this.url = url;
     this.size = opts.size > 0 ? opts.size : 0;
     this.log = opts.log || function () {};
+    this.decrypt = opts.decrypt || null;               // (ArrayBuffer, fileOffset) => Promise<ArrayBuffer>
     this.maxBufferBytes = opts.maxBufferBytes || 0;   // testing only: fake a small TV limit
     this.pos = 0;
     this.gen = 0;
@@ -36,8 +37,10 @@
     this.abort = null;
   }
 
-  AheadPlayer.prototype.fetchRange = function (start, len, signal) {
-    var end = start + len - 1;
+  AheadPlayer.prototype.fetchRange = function (want, len, signal) {
+    // Encrypted streams decrypt in 16-byte blocks: fetch from the block boundary, trim after.
+    var start = this.decrypt ? want - (want % 16) : want;
+    var end = want + len - 1;
     if (this.size) end = Math.min(end, this.size - 1);
     var self = this;
     return fetch(this.url, { headers: { Range: 'bytes=' + start + '-' + end }, signal: signal, cache: 'no-store' })
@@ -52,7 +55,11 @@
         return r.arrayBuffer();
       })
       .then(function (ab) {
-        ab.fileStart = start;
+        return self.decrypt ? self.decrypt(ab, start) : ab;
+      })
+      .then(function (ab) {
+        if (want > start) ab = ab.slice(want - start);
+        ab.fileStart = want;
         return ab;
       });
   };

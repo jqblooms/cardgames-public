@@ -6,6 +6,7 @@
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <script src="mp4box.all.min.js"></script>
 <script src="ahead.js"></script>
+<script src="secure.js"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Roboto, sans-serif; color: #fff; }
   video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
@@ -43,6 +44,15 @@
 
   function log(s) { console.log('[castahead] ' + s); }
 
+  function fail(message) {
+    log('refused: ' + message);
+    try { ctx.sendCustomMessage(NS, undefined, { type: 'error', message: message }); } catch (e) { /* ignore */ }
+    var err = new cast.framework.messages.ErrorData(cast.framework.messages.ErrorType.LOAD_FAILED);
+    var reasons = cast.framework.messages.ErrorReason;
+    if (reasons && reasons.NOT_SUPPORTED) err.reason = reasons.NOT_SUPPORTED;
+    return err;
+  }
+
   pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, function (req) {
     if (ahead) { ahead.destroy(); ahead = null; }
     var media = req.media || {};
@@ -52,6 +62,31 @@
     document.getElementById('title').textContent = (media.metadata && media.metadata.title) || '';
     document.getElementById('idle').style.display = 'none';
     reason = '';
+
+    // Encrypted (Cast Ahead 0.2+): decrypt in this page; never hand the URL to the TV's own player.
+    if (data.enc) {
+      if (!CastAheadCrypto.available) return fail('This TV has no WebCrypto, so it can\'t decrypt.');
+      return CastAheadCrypto.derive(data.enc.pub).then(function (keys) {
+        var titled = data.title
+          ? CastAheadCrypto.openText(keys, data.title).then(function (t) {
+              document.getElementById('title').textContent = t;
+            }, function () { /* title is optional */ })
+          : Promise.resolve();
+        var p = new AheadPlayer(url, { size: data.size, log: log, decrypt: CastAheadCrypto.decryptor(keys, data.enc.nonce) });
+        return titled.then(function () { return p.probe(); }).then(function () {
+          ahead = p;
+          media.contentUrl = p.attach(video);
+          media.contentType = 'video/mp4';
+          return req;
+        }, function (e) {
+          p.destroy();
+          return fail('Can\'t play this encrypted: ' + e.message);
+        });
+      }, function (e) {
+        return fail('Key exchange failed: ' + e.message);
+      });
+    }
+
     if (!data.castAhead) { reason = 'not sent by Cast Ahead'; return req; }
     if (!/mp4|quicktime|m4v|3gpp/.test(type) && !/\.(mp4|m4v|mov|3gp)$/i.test(url)) {
       reason = (type || 'this format') + ' is played directly';
@@ -71,6 +106,17 @@
     });
   });
 
+  // Key exchange: the phone asks for this page's public key.
+  ctx.addCustomMessageListener(NS, function (ev) {
+    var msg = ev.data || {};
+    if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch (e) { msg = {}; } }
+    if (msg.type === 'hello' && CastAheadCrypto.available) {
+      CastAheadCrypto.publicKey().then(function (pub) {
+        ctx.sendCustomMessage(NS, ev.senderId, { type: 'hello', pub: pub, v: 1 });
+      });
+    }
+  });
+
   // Report to the phone and update the on-screen bar.
   function nativeAhead() {
     var b = video.buffered, t = video.currentTime;
@@ -85,6 +131,7 @@
   setInterval(function () {
     if (!video.src) return;
     var st = ahead ? ahead.status() : { mode: 'standard', reason: reason || 'unknown', ahead: nativeAhead() };
+    st.type = 'status';
     try { ctx.sendCustomMessage(NS, undefined, st); } catch (e) { /* no senders */ }
     var d = video.duration;
     if (d > 0 && isFinite(d)) {
