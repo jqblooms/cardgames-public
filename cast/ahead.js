@@ -100,7 +100,7 @@
         pos = next > pos ? next : pos + ab.byteLength;
         return step();
       }, function (e) {
-        if (e.notReady && ++waits < 60) { steps--; return new Promise(function (r) { setTimeout(r, 1000); }).then(step); }
+        if (e.notReady && ++waits < 300) { steps--; return new Promise(function (r) { setTimeout(r, 1000); }).then(step); }
         throw e;
       });
     }
