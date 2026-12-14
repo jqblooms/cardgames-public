@@ -40,12 +40,17 @@
 
   var ahead = null;          // AheadPlayer for the current video, or null in standard mode
   var reason = '';
+  /* what the TV is doing, reported to the phone (so a stuck cast says where it stuck) */
+  var phase = '', lastErr = '';
+  function setPhase(p) { phase = p; log('phase: ' + p); }
   var lastActivity = Date.now();
 
   function log(s) { console.log('[castahead] ' + s); }
 
   function fail(message, code) {
     log('refused: ' + message);
+    setPhase('refused');
+    lastErr = message;
     try { ctx.sendCustomMessage(NS, undefined, { type: 'error', message: message, code: code || '' }); } catch (e) { /* ignore */ }
     var err = new cast.framework.messages.ErrorData(cast.framework.messages.ErrorType.LOAD_FAILED);
     var reasons = cast.framework.messages.ErrorReason;
@@ -55,6 +60,8 @@
 
   pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, function (req) {
     if (ahead) { ahead.destroy(); ahead = null; }
+    lastErr = '';
+    setPhase('received the video');
     var media = req.media || {};
     var url = media.contentUrl || media.contentId;
     var data = req.customData || media.customData || {};
@@ -73,7 +80,9 @@
             }, function () { /* title is optional */ })
           : Promise.resolve();
         var p = new AheadPlayer(url, { size: data.size, duration: data.duration, log: log, decrypt: CastAheadCrypto.decryptor(keys, data.enc.nonce) });
+        setPhase('reading the video');
         return titled.then(function () { return p.probe(); }).then(function () {
+          setPhase('starting the player');
           ahead = p;
           media.contentUrl = p.attach(video);
           media.contentType = 'video/mp4';
@@ -93,7 +102,9 @@
       return req;
     }
     var p = new AheadPlayer(url, { size: data.size, log: log });
+    setPhase('reading the video');
     return p.probe().then(function () {
+      setPhase('starting the player');
       ahead = p;
       media.contentUrl = p.attach(video);
       media.contentType = 'video/mp4';
@@ -128,10 +139,35 @@
     var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
     return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
   }
+  ['loadstart', 'loadedmetadata', 'canplay', 'playing', 'waiting', 'stalled'].forEach(function (ev) {
+    video.addEventListener(ev, function () { if (phase !== 'refused') setPhase(ev); });
+  });
+  video.addEventListener('error', function () {
+    var e = video.error;
+    lastErr = 'video error ' + (e ? e.code + ' ' + (e.message || '') : '?');
+    log(lastErr);
+  });
+  pm.addEventListener(cast.framework.events.EventType.ERROR, function (e) {
+    lastErr = 'player error ' + (e.detailedErrorCode || '') + ' ' + ((e.error && (e.error.message || e.error.reason)) || e.reason || '');
+    log(lastErr);
+  });
+  function diag() {
+    var src = video.currentSrc || video.getAttribute('src') || '';
+    var a = ahead;
+    return [phase || 'idle',
+      'video ' + video.readyState + '/' + video.networkState + (src ? (src.indexOf('blob:') === 0 ? ' (MSE)' : ' (direct)') : ' (no src)'),
+      a ? 'downloaded ' + Math.round((a.pos || 0) / 1048576) + ' MB, buffered ' + Math.round(a.appendedBytes / 1048576) + ' MB' +
+        (a.ms ? ', source ' + a.ms.readyState : '') : '',
+      lastErr].filter(Boolean).join(' · ');
+  }
   setInterval(function () {
-    if (!video.src) return;
+    if (!video.src) {
+      if (phase) try { ctx.sendCustomMessage(NS, undefined, { type: 'status', mode: 'starting', diag: diag() }); } catch (e) { /* no senders */ }
+      return;
+    }
     var st = ahead ? ahead.status() : { mode: 'standard', reason: reason || 'unknown', ahead: nativeAhead() };
     st.type = 'status';
+    st.diag = diag();
     try { ctx.sendCustomMessage(NS, undefined, st); } catch (e) { /* no senders */ }
     var d = video.duration;
     if (d > 0 && isFinite(d)) {
