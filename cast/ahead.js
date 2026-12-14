@@ -76,6 +76,14 @@
       });
   };
 
+  /* A file this page can't play as it is (not really an MP4, or no index): code "codec" asks the phone to
+   * convert it, like a codec the TV can't decode. */
+  function notMp4(msg) {
+    var e = new Error(msg);
+    e.code = 'codec';
+    return e;
+  }
+
   /** Reads the file's index and checks the TV can decode it. Rejects if this file can't use MSE. */
   AheadPlayer.prototype.probe = function () {
     var self = this;
@@ -92,10 +100,10 @@
 
     function step() {
       if (info) return finish();
-      if (error) throw new Error('not a readable MP4: ' + error);
-      if (++steps > 40 || (self.size && pos >= self.size)) throw new Error('no MP4 index found');
+      if (error) throw notMp4('not a readable MP4: ' + error);
+      if (++steps > 40 || (self.size && pos >= self.size)) throw notMp4('no MP4 index found');
       return self.fetchRange(pos, PROBE_CHUNK).then(function (ab) {
-        if (ab.eof) throw new Error('no MP4 index found');
+        if (ab.eof) throw notMp4('no MP4 index found');
         var next = file.appendBuffer(ab);
         pos = next > pos ? next : pos + ab.byteLength;
         return step();
@@ -108,7 +116,7 @@
     function finish() {
       var v = info.videoTracks[0];
       var a = info.audioTracks[0];
-      if (!v) throw new Error('no video track');
+      if (!v) throw notMp4('no video track');
       var picked = [v].concat(a ? [a] : []);
       self.duration = info.duration / info.timescale;
       if (!(self.duration > 0) && v.duration) self.duration = v.duration / v.timescale;
